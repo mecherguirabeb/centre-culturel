@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  font-family: "Segoe UI", sans-serif;
+  background: #f5f1ff;
+}
+
+body {
+  margin: 0;
+}

@@ -1,0 +1,4 @@
+NAME              IMAGE                   COMMAND                  SERVICE       CREATED             STATUS         PORTS
+centre_minio      minio/minio:latest      "/usr/bin/docker-ent…"   minio         About an hour ago   Up 3 seconds   0.0.0.0:9000-9001->9000-9001/tcp, [::]:9000-9001->9000-9001/tcp
+centre_pgadmin    dpage/pgadmin4:latest   "/entrypoint.sh"         pgadmin       3 weeks ago         Up 3 seconds   0.0.0.0:5050->80/tcp, [::]:5050->80/tcp
+centre_postgres   postgres:16-alpine      "docker-entrypoint.s…"   postgres_db   3 weeks ago         Up 3 seconds   0.0.0.0:5434->5432/tcp, [::]:5434->5432/tcp

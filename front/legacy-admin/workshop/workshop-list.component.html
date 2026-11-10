@@ -1,0 +1,91 @@
+<div class="workshop-list">
+  <div class="list-header">
+    <h3>Ateliers</h3>
+    <button class="btn btn-primary" (click)="onAdd()">Ajouter un atelier</button>
+  </div>
+
+  <!-- Formulaire d'ajout/édition -->
+  <div *ngIf="showAddForm" class="workshop-form">
+    <div class="form-header">
+      <h4>{{ editingWorkshop ? 'Modifier un atelier' : 'Ajouter un atelier' }}</h4>
+      <button class="close-btn" (click)="onCancel()">×</button>
+    </div>
+
+    <div *ngIf="editingWorkshop" class="form-body">
+      <div class="form-group">
+        <label for="title">Titre</label>
+        <input type="text" id="title" class="form-control" [(ngModel)]="editingWorkshop.title" [ngModelOptions]="{standalone: true}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" class="form-control" [(ngModel)]="editingWorkshop.description" [ngModelOptions]="{standalone: true}" rows="4"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="date">Date</label>
+        <input type="date" id="date" class="form-control" [(ngModel)]="editingWorkshop.date" [ngModelOptions]="{standalone: true}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="time">Heure</label>
+        <input type="time" id="time" class="form-control" [(ngModel)]="editingWorkshop.time" [ngModelOptions]="{standalone: true}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="location">Lieu</label>
+        <input type="text" id="location" class="form-control" [(ngModel)]="editingWorkshop.location" [ngModelOptions]="{standalone: true}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="capacity">Capacité</label>
+        <input type="number" id="capacity" class="form-control" [(ngModel)]="editingWorkshop.capacity" [ngModelOptions]="{standalone: true}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Prix</label>
+        <input type="number" id="price" class="form-control" [(ngModel)]="editingWorkshop.price" [ngModelOptions]="{standalone: true}" step="0.01">
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" (click)="onSave(editingWorkshop || {title: '', description: '', date: '', time: '', location: '', capacity: 0, price: 0})">
+          {{ editingWorkshop ? 'Mettre à jour' : 'Ajouter' }}
+        </button>
+        <button class="btn btn-secondary" (click)="onCancel()">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des ateliers -->
+  <div class="workshop-table">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Titre</th>
+          <th>Date</th>
+          <th>Lieu</th>
+          <th>Capacité</th>
+          <th>Prix</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let workshop of workshops">
+          <td>{{ workshop.title }}</td>
+          <td>{{ workshop.date }} à {{ workshop.time }}</td>
+          <td>{{ workshop.location }}</td>
+          <td>{{ workshop.capacity }}</td>
+          <td>{{ workshop.price }} €</td>
+          <td>
+            <button class="btn btn-sm btn-primary" (click)="onEdit(workshop)">Modifier</button>
+            <button class="btn btn-sm btn-danger" (click)="onDeleteClick(workshop.id || 0)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="workshops.length === 0" class="no-data">
+      Aucun atelier trouvé.
+    </div>
+  </div>
+</div>

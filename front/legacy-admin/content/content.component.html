@@ -1,0 +1,88 @@
+<div class="admin-container">
+  <header class="admin-header">
+    <div class="admin-header-left">
+      <h1>Administration</h1>
+      <span>Bienvenue, {{ user?.email }}</span>
+    </div>
+    <div class="admin-header-right">
+      <button (click)="logout()" class="btn btn-logout">Déconnexion</button>
+    </div>
+  </header>
+
+  <div class="admin-content">
+    <div class="admin-sidebar">
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'workshops'" (click)="activeTab = 'workshops'">Ateliers</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'activities'" (click)="activeTab = 'activities'">Activités</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'events'" (click)="activeTab = 'events'">Événements</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'trainers'" (click)="activeTab = 'trainers'">Formateurs</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'news'" (click)="activeTab = 'news'">News</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'members'" (click)="activeTab = 'members'">Membres</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="admin-main">
+      <div *ngIf="error" class="alert alert-danger">{{error}}</div>
+
+      <div *ngIf="loading" class="loading">
+        <div class="spinner-border" role="status">
+          <span class="sr-only">Chargement...</span>
+        </div>
+      </div>
+
+      <div *ngIf="!loading">
+        <!-- Ateliers -->
+        <div *ngIf="activeTab === 'workshops'" class="content-section">
+          <h2>Gestion des Ateliers</h2>
+          <app-workshop-list [workshops]="content.filter(item => item.type === 'workshop')"
+                             (add)="addWorkshop($event)"
+                             (update)="updateWorkshop($event.id, $event)"
+                             (delete)="deleteWorkshop($event)">
+          </app-workshop-list>
+        </div>
+
+        <!-- Activités -->
+        <div *ngIf="activeTab === 'activities'" class="content-section">
+          <h2>Gestion des Activités</h2>
+          <div class="alert alert-info">La gestion des activités sera bientôt disponible.</div>
+        </div>
+
+        <!-- Événements -->
+        <div *ngIf="activeTab === 'events'" class="content-section">
+          <h2>Gestion des Événements</h2>
+          <div class="alert alert-info">La gestion des événements sera bientôt disponible.</div>
+        </div>
+
+        <!-- Formateurs -->
+        <div *ngIf="activeTab === 'trainers'" class="content-section">
+          <h2>Gestion des Formateurs</h2>
+          <div class="alert alert-info">La gestion des formateurs sera bientôt disponible.</div>
+        </div>
+
+        <!-- News -->
+        <div *ngIf="activeTab === 'news'" class="content-section">
+          <h2>Gestion des News</h2>
+          <div class="alert alert-info">La gestion des news sera bientôt disponible.</div>
+        </div>
+
+        <!-- Membres -->
+        <div *ngIf="activeTab === 'members'" class="content-section">
+          <h2>Gestion des Membres</h2>
+          <div class="alert alert-info">La gestion des membres sera bientôt disponible.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

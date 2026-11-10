@@ -1,0 +1,188 @@
+# Une seule commande pour tout lancer :
+#   docker compose up --build
+# Front  http://localhost:4300   API http://localhost:3000   MinIO (console) http://localhost:9001
+
+services:
+  # -------------------------------------------------------------------
+  # Base de données PostgreSQL
+  # -------------------------------------------------------------------
+  postgres_db:
+    image: postgres:16-alpine
+    container_name: centre_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root_password
+      POSTGRES_DB: centre_culturel_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d centre_culturel_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - centre_network
+
+  # -------------------------------------------------------------------
+  # Interface Web pgAdmin
+  # -------------------------------------------------------------------
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: centre_pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: root_password
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres_db
+    networks:
+      - centre_network
+
+  # -------------------------------------------------------------------
+  # MinIO : stockage des photos et médias
+  # -------------------------------------------------------------------
+  minio:
+    image: minio/minio:latest
+    container_name: centre_minio
+    restart: always
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: dosemedia
+      MINIO_ROOT_PASSWORD: dose123456
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - centre_network
+
+  # Initialisation du bucket MinIO (script one-shot)
+  media-init:
+    image: dose-ms-ateliers:dev
+    build:
+      context: ../back/ms-ateliers
+      dockerfile: Dockerfile.dev
+    container_name: centre_media_init
+    restart: "no"
+    entrypoint: ["node", "scripts/ensure-media-bucket.mjs"]
+    environment:
+      MEDIA_DRIVER: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: dose-media
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: dosemedia
+      S3_SECRET_ACCESS_KEY: dose123456
+    depends_on:
+      minio:
+        condition: service_healthy
+    networks:
+      - centre_network
+
+  # -------------------------------------------------------------------
+  # Backend API
+  # -------------------------------------------------------------------
+  backend:
+    image: dose-ms-ateliers:dev
+    build:
+      context: ../back/ms-ateliers
+      dockerfile: Dockerfile.dev
+    container_name: centre_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:root_password@postgres_db:5432/centre_culturel_db
+      MEDIA_DRIVER: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: dose-media
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: dosemedia
+      S3_SECRET_ACCESS_KEY: dose123456
+      MEDIA_MAX_UPLOAD_MB: 10
+      CHOKIDAR_USEPOLLING: "true"
+      WEBPACK_WATCH_OPTIONS_POLL: "1000"
+    volumes:
+      - ../back/ms-ateliers:/app
+      - /app/node_modules
+      - /app/dist
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+      media-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 120s
+    networks:
+      - centre_network
+
+  # -------------------------------------------------------------------
+  # Frontend Angular
+  # -------------------------------------------------------------------
+  frontend:
+    image: dose-front:dev
+    build:
+      context: ../front
+      dockerfile: Dockerfile.dev
+    container_name: centre_frontend
+    restart: always
+    ports:
+      - "4300:4300"
+    volumes:
+      - ../front:/app
+      - /app/node_modules
+      - /app/.angular
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4300').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    networks:
+      - centre_network
+
+  # -------------------------------------------------------------------
+  # Flyway pour les migrations SQL (Profil séparé)
+  # -------------------------------------------------------------------
+  flyway:
+    image: flyway/flyway:10-alpine
+    container_name: centre_flyway
+    profiles: ["migrations"]
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    command: -url=jdbc:postgresql://postgres_db:5432/centre_culturel_db -user=postgres -password=root_password -connectRetries=60 migrate
+    volumes:
+      - ../back/ms-ateliers/db/migration:/flyway/sql
+    networks:
+      - centre_network
+
+# -------------------------------------------------------------------
+# Réseau et Volumes persistants
+# -------------------------------------------------------------------
+networks:
+  centre_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  minio_data:

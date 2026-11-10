@@ -1,0 +1,224 @@
+<!-- Barre de progression du défilement -->
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<div class="page-shell">
+
+  <!-- ===== Navigation ===== -->
+  <header class="topbar">
+    <a class="brand-wrap" href="#accueil" aria-label="Dose d'art, retour à l'accueil">
+      <img class="site-logo" src="assets/logo-dose-dart.jpeg" alt="Logo Dose d'art – Le pont culturel" />
+      <span class="site-name">Dose d'art</span>
+    </a>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="#activites">Activités</a>
+      <a href="#ateliers">Ateliers</a>
+      <a href="#formateurs">Formateurs</a>
+      <a href="#evenements">Événements</a>
+      
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- ===== Bandeau défilant ===== -->
+  <div class="news-ticker-wrapper" *ngIf="tickerNews.length">
+    <div class="news-ticker-track">
+      <div class="ticker-content">
+        <ng-container *ngFor="let item of tickerNews; let i = index">
+          <span class="ticker-item">
+            <span class="badge-new">{{ item.badge || 'NOUVEAU' }}</span>
+            {{ item.title }}
+          </span>
+          <span class="ticker-separator" *ngIf="i < tickerNews.length - 1">✦</span>
+        </ng-container>
+      </div>
+
+      <div class="ticker-content" aria-hidden="true">
+        <ng-container *ngFor="let item of tickerNews; let i = index">
+          <span class="ticker-item">
+            <span class="badge-new">{{ item.badge || 'NOUVEAU' }}</span>
+            {{ item.title }}
+          </span>
+          <span class="ticker-separator" *ngIf="i < tickerNews.length - 1">✦</span>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Hero ===== -->
+  <main id="accueil" class="hero-section">
+    <span class="spark s1" aria-hidden="true">✦</span>
+    <span class="spark s2" aria-hidden="true">✦</span>
+    <span class="spark s3" aria-hidden="true">✦</span>
+
+    <div class="hero-copy">
+      <span class="eyebrow">Culture • Créativité • Équipe</span>
+
+      <h1 class="hero-title" [attr.aria-label]="heroWords.join(' ')">
+        <span class="w" *ngFor="let word of heroWords; let i = index" aria-hidden="true">
+          <span class="w-in" [style.--i]="i">{{ word }}</span>
+        </span>
+      </h1>
+
+      <p class="hero-text">
+        Dose d’art accueille les familles, les enfants et les passionnés d’art dans un lieu chaleureux dédié à la création,
+        à la découverte et au partage. Chaque atelier est pensé pour éveiller l’imagination et renforcer la confiance.
+      </p>
+
+      <div class="hero-stats">
+        <div *ngFor="let stat of stats">
+          <strong class="count">{{ stat.value }}</strong>
+          <span>{{ stat.label }}</span>
+        </div>
+      </div>
+    </div>
+
+   
+
+      <div class="arch">
+        <span class="mini-tag">Nouvelle saison</span>
+        <h3>Les inscriptions sont ouvertes</h3>
+        <p>Choisis ton atelier et rejoins une équipe qui crée ensemble.</p>
+        <div class="avatars" aria-hidden="true">
+          <span>✦</span><span>♪</span><span>✎</span><span>+</span>
+        </div>
+      </div>
+
+      <div class="floating-panel">
+        <span class="dot success"></span>
+        <span>Places disponibles</span>
+      </div>
+    
+  </main>
+
+  <!-- ===== Activités ===== -->
+  <section *ngIf="activityCards().length" id="activites" class="catalog-section">
+    <div class="section-heading reveal">
+      <h2 class="section-title">Activités</h2>
+    </div>
+
+    <div class="activity-grid">
+      <article *ngFor="let activity of activityCards(); let i = index" class="activity-card reveal" [style.--d]="(i % 4) * 90 + 'ms'">
+        <div class="arch-frame" *ngIf="activity.cover">
+          <img class="activity-cover" [src]="activity.cover" [alt]="activity.title" />
+        </div>
+        <div class="activity-body">
+          <div class="card-badge">{{ activity.date || 'Activité' }}</div>
+          <h4>{{ activity.title }}</h4>
+          <p>{{ activity.description }}</p>
+          <p class="card-meta" *ngIf="activity.meta">{{ activity.meta }}</p>
+          <div class="card-actions">
+            <a [routerLink]="['/activites', activity.id]" class="ghost-btn">Voir détail</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-action-row reveal">
+      <a [routerLink]="['/activites']" class="see-more-link">Voir plus +</a>
+    </div>
+  </section>
+
+  <!-- ===== Ateliers ===== -->
+  <section *ngIf="workshops.length" id="ateliers" class="catalog-section">
+    <div class="section-heading reveal">
+      <h2 class="section-title">Ateliers</h2>
+    </div>
+
+    <div class="workshop-grid">
+      <article *ngFor="let workshop of workshops; let i = index" class="workshop-card reveal {{ workshop.color }}" [style.--d]="(i % 3) * 110 + 'ms'">
+        <div class="workshop-photo" *ngIf="workshop.image">
+          <img [src]="workshop.image" [alt]="workshop.title" />
+        </div>
+        <div class="card-content">
+          <div class="card-badge">{{ workshop.category }}</div>
+          <h4>{{ workshop.title }}</h4>
+          <p>{{ workshop.description }}</p>
+          <div class="card-actions">
+            <a [routerLink]="['/ateliers', workshop.id]" class="ghost-btn">Voir détail</a>
+            <button type="button" class="primary-btn small" (click)="openWorkshop(workshop)">S'inscrire</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-action-row reveal">
+      <a [routerLink]="['/ateliers']" class="see-more-link">Voir plus +</a>
+    </div>
+  </section>
+
+  <!-- ===== Formateurs ===== -->
+  <section *ngIf="trainers.length" id="formateurs" class="trainers-section">
+    <div class="section-heading reveal">
+      <h2 class="section-title">Formateurs</h2>
+    </div>
+
+    <div class="trainer-grid">
+      <article *ngFor="let trainer of trainers; let i = index" class="trainer-card reveal" [style.--d]="(i % 4) * 90 + 'ms'">
+        <div class="trainer-photo" *ngIf="trainer.image">
+          <img [src]="trainer.image" [alt]="trainer.name + ' ' + trainer.firstname" />
+        </div>
+        <div class="trainer-body">
+          <h4>{{ trainer.name }} {{ trainer.firstname }}</h4>
+          <p class="specialty">{{ trainer.specialty }}</p>
+          <p class="workshop-name">{{ trainer.workshop }}</p>
+          <p class="trainer-bio">{{ trainer.bio }}</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-action-row reveal">
+      <a routerLink="/formateurs" class="see-more-link">Voir plus +</a>
+    </div>
+  </section>
+
+  <!-- ===== Événements ===== -->
+  <section *ngIf="eventCards().length" id="evenements" class="events-section">
+    <div class="section-heading reveal">
+      <h2 class="section-title">Événements</h2>
+    </div>
+
+    <div class="event-list">
+      <a *ngFor="let event of eventCards(); let i = index" class="event-item reveal" [routerLink]="['/evenements', event.id]" [style.--d]="(i % 3) * 90 + 'ms'" [attr.aria-label]="'Voir les détails de ' + event.title">
+        <div class="event-date">
+          <div>
+            <strong>{{ event.day }}</strong>
+            <span>{{ event.monthLabel }}</span>
+          </div>
+        </div>
+        <div class="event-info">
+          <h4>{{ event.title }}</h4>
+          <p *ngIf="event.meta">{{ event.meta }}</p>
+        </div>
+        <div class="event-thumb" *ngIf="event.cover">
+          <img [src]="event.cover" [alt]="event.title" />
+        </div>
+        <span class="event-cta">Voir détails <span class="event-arrow" aria-hidden="true">→</span></span>
+      </a>
+    </div>
+    <div class="section-action-row reveal">
+      <a [routerLink]="['/evenements']" class="see-more-link">Voir plus +</a>
+    </div>
+  </section>
+
+
+
+  <!-- ===== Contact ===== -->
+  <section id="contact" class="contact-section">
+    <div class="contact-box reveal">
+      <h2 class="contact-title">Contact</h2>
+      <div class="contact-list">
+        <p>📍 Jarzouna</p>
+        <p>📞 <a href="tel:+21653553669">+216 53 553 669</a></p>
+        <p>✉️ <a href="mailto:hello@dose-dart.ma">hello@dose-dart.ma</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Pied de page ===== -->
+  <footer class="site-footer">
+    <p>© 2026 Dose d’art — Espace culturel • Tous droits réservés</p>
+  </footer>
+</div>
+
+<!-- ===== Modale d'inscription à un atelier ===== -->
+<app-workshop-signup *ngIf="showSignupModal && selectedWorkshop" [workshop]="selectedWorkshop" (closed)="closeSignup()"></app-workshop-signup>

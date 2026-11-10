@@ -1,0 +1,56 @@
+
+<div class="detail-page" *ngIf="activity as item">
+  <div class="page-top">
+    <div>
+      <p class="eyebrow">Activité</p>
+      <h1 class="page-title">{{ item.title }}</h1>
+      <p class="page-subtitle" *ngIf="item.subtitle">{{ item.subtitle }}</p>
+    </div>
+    <button class="back-btn" type="button" (click)="goBack()"><span class="arrow" aria-hidden="true">←</span> Retour à la page précédente</button>
+  </div>
+
+  <app-photo-gallery [photos]="photos" [title]="item.title"></app-photo-gallery>
+
+  <div class="content-grid">
+    <div class="main-copy surface-card">
+      <span class="tag">Activité</span>
+      <h2>Description</h2>
+      <p class="lead">{{ item.description }}</p>
+      <p>Cette activité propose un moment créatif, accessible et inspirant pour découvrir les techniques artistiques de manière simple, joyeuse et bienveillante.</p>
+    </div>
+
+    <aside class="info-card surface-card">
+      <h3>Détails de l'activité</h3>
+      <div class="info-list">
+        <div class="info-row"><span class="info-label">Date</span><span class="info-value">{{ item.date || 'À confirmer' }}</span></div>
+        <div class="info-row"><span class="info-label">Heure</span><span class="info-value">{{ item.time || '—' }}</span></div>
+        <div class="info-row"><span class="info-label">Lieu</span><span class="info-value">{{ item.location || 'Dose d'art' }}</span></div>
+        <div class="info-row"><span class="info-label">Formateur</span><span class="info-value">{{ item.trainer || 'Équipe Dose d'art' }}</span></div>
+      </div>
+
+      <div class="capacity-block">
+        <div class="capacity-head">
+          <span>Membres présents</span>
+          <span>{{ item.participants || 0 }} / {{ item.capacity || 0 }}</span>
+        </div>
+        <div class="capacity-meter" [class.full]="fillPercent >= 100">
+          <span [style.width.%]="fillPercent"></span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+
+
+    <div class="detail-page" *ngIf="!activity">
+      <div class="page-top">
+        <div>
+          <p class="eyebrow">Activité</p>
+          <h1 class="page-title">Page introuvable</h1>
+        </div>
+        <button class="back-btn" type="button" (click)="goBack()"><span class="arrow" aria-hidden="true">←</span> Retour à la page précédente</button>
+      </div>
+      <div class="empty-state">Cette activité n'existe pas ou n'est plus publiée.</div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<div class="page-shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <img class="site-logo" src="/assets/logo-dose-dart.jpeg" alt="Logo Dose d'art" />
+      <h1 class="site-name">Dose d'art</h1>
+    </div>
+
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a routerLink="/">Accueil</a>
+      <a routerLink="#activites" *ngIf="activityCards().length">Activités</a>
+      <a routerLink="#ateliers">Ateliers</a>
+      <a routerLink="#formateurs">Formateurs</a>
+      <a routerLink="#nouveautes" *ngIf="tickerNews.length">Nouveautés</a>
+      <a routerLink="#contact">Contact</a>
+    </nav>
+  </header>
+</div>

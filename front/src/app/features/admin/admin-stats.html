@@ -1,0 +1,9 @@
+<app-stats *ngIf="selectedSection === 'stats'"></app-stats>
+
+<ng-container *ngIf="selectedSection !== 'members' && selectedSection !== 'stats">
+<section class="editor-panel">
+  <div class="panel-header">
+    <h3>{{ isEditing ? 'Modifier' : 'Ajouter' }} {{ sectionLabel.toLowerCase() }}</h3>
+    <button type="button" class="muted-btn" *ngIf="isEditing" (click)="resetDraft()">Annuler</button>
+  </div>
+  <p class="upload-status" *ngIf="uploadStatus">{{ uploadStatus }}</p>

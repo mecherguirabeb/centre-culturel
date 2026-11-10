@@ -1,0 +1,57 @@
+.formateur-select {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.select-wrapper {
+  position: relative;
+}
+
+select {
+  width: 100%;
+  border: 1px solid rgba(45,127,131,0.2);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font: inherit;
+  background: white;
+  color: #2d7f83;
+  font-weight: 700;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%232d7f83' d='M10.293.293L6 4.586 1.707.293A1 1 0 00.293 1.707l5 5a1 1 0 001.414 0l5-5a1 1 0 10-1.414-1.414z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 40px;
+}
+
+select:focus {
+  outline: none;
+  border-color: #2d7f83;
+  box-shadow: 0 0 0 2px rgba(45,127,131,0.2);
+}
+
+.manual-input {
+  margin-top: 12px;
+}
+
+.manual-input label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #2d7f83;
+  font-weight: 700;
+}
+
+.manual-input input {
+  border: 1px solid rgba(45,127,131,0.2);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font: inherit;
+  background: white;
+}
+
+.manual-input input:focus {
+  outline: none;
+  border-color: #2d7f83;
+  box-shadow: 0 0 0 2px rgba(45,127,131,0.2);
+}

@@ -1,0 +1,106 @@
+<div class="catalog-page">
+  <header class="catalog-header">
+    <div>
+      <p class="eyebrow">Dose d’art</p>
+      <h1>{{ sectionTitle }}</h1>
+    </div>
+    <a routerLink="/" class="back-link">← Retour à l’accueil</a>
+  </header>
+
+  <div class="search-box">
+    <label for="catalog-search">Rechercher</label>
+    <input
+      id="catalog-search"
+      type="text"
+      [(ngModel)]="search"
+      placeholder="Nom, thème, formateur, événement..."
+    />
+  </div>
+
+  <p class="results-count">{{ totalResults }} résultats</p>
+
+  <section class="catalog-section" *ngIf="showSection('ateliers')">
+    <div class="section-title">
+      <span class="eyebrow">Ateliers</span>
+      <h2>Ateliers du centre</h2>
+    </div>
+
+    <div class="card-grid" *ngIf="filteredWorkshops.length; else noneWorkshops">
+      <article class="mini-card" *ngFor="let workshop of filteredWorkshops">
+        <img [src]="workshop.image" [alt]="workshop.title" />
+        <div class="mini-card-body">
+          <span class="tag">{{ workshop.category }}</span>
+          <h3>{{ workshop.title }}</h3>
+          <p>{{ workshop.description }}</p>
+        </div>
+      </article>
+    </div>
+    <ng-template #noneWorkshops>
+      <p class="empty-state">Aucun atelier ne correspond à votre recherche.</p>
+    </ng-template>
+  </section>
+
+  <section class="catalog-section" *ngIf="showSection('activites')">
+    <div class="section-title">
+      <span class="eyebrow">Événements</span>
+      <h2>Activités et événements</h2>
+    </div>
+
+    <div class="card-grid" *ngIf="filteredActivities.length; else noneActivities">
+      <article class="mini-card activity" *ngFor="let activity of filteredActivities">
+        <div class="mini-card-body">
+          <span class="tag accent">{{ activity.title }}</span>
+          <h3>{{ activity.subtitle }}</h3>
+          <p>{{ activity.description }}</p>
+        </div>
+      </article>
+    </div>
+    <ng-template #noneActivities>
+      <p class="empty-state">Aucune activité ne correspond à votre recherche.</p>
+    </ng-template>
+  </section>
+
+  <section class="catalog-section" *ngIf="showSection('formateurs')">
+    <div class="section-title">
+      <span class="eyebrow">Formateurs</span>
+      <h2>Équipe créative</h2>
+    </div>
+
+    <div class="card-grid" *ngIf="filteredTrainers.length; else noneTrainers">
+      <article class="mini-card trainer" *ngFor="let trainer of filteredTrainers">
+        <img [src]="trainer.image" [alt]="trainer.name + ' ' + trainer.firstname" />
+        <div class="mini-card-body">
+          <span class="tag">{{ trainer.specialty }}</span>
+          <h3>{{ trainer.name }} {{ trainer.firstname }}</h3>
+          <p>{{ trainer.workshop }}</p>
+        </div>
+      </article>
+    </div>
+    <ng-template #noneTrainers>
+      <p class="empty-state">Aucun formateur ne correspond à votre recherche.</p>
+    </ng-template>
+  </section>
+
+  <section class="catalog-section" *ngIf="showSection('evenements')">
+    <div class="section-title">
+      <span class="eyebrow">Nouveautés</span>
+      <h2>Événements à venir</h2>
+    </div>
+
+    <div class="card-grid" *ngIf="filteredEvents.length; else noneEvents">
+      <article class="mini-card event" *ngFor="let event of filteredEvents">
+        <div class="event-date">
+          <strong>{{ event.date.split(' ')[0] }}</strong>
+          <span>{{ event.date.split(' ')[1] }}</span>
+        </div>
+        <div class="mini-card-body">
+          <span class="tag accent">{{ event.type }}</span>
+          <h3>{{ event.title }}</h3>
+        </div>
+      </article>
+    </div>
+    <ng-template #noneEvents>
+      <p class="empty-state">Aucun événement ne correspond à votre recherche.</p>
+    </ng-template>
+  </section>
+</div>

@@ -1,0 +1,106 @@
+<div class="detail-page" *ngIf="workshop as item">
+  <header class="detail-header">
+    <div>
+      <p class="eyebrow">Dose d'art</p>
+      <h1>{{ item.title }}</h1>
+
+    </div>
+    <img [src]="item.image" [alt]="item.title" />
+  </header>
+
+  <div class="detail-content">
+    <div class="detail-description">
+      <div [innerHTML]="item.description"></div>
+    </div>
+
+    <div class="detail-details">
+      <div class="detail-card">
+        <h3>Informations pratiques</h3>
+        <div class="info-item">
+          <span class="info-label">Âge</span>
+          <span class="info-value">{{ item.ageRange }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Capacité</span>
+          <span class="info-value">{{ item.capacity }} places</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Tarif</span>
+          <span class="info-value">{{ item.price }} €</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Lieu</span>
+          <span class="info-value">{{ item.location }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Dates</span>
+          <span class="info-value">{{ item.dates }}</span>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <h3>Formateur</h3>
+        <div class="formateur-select-wrapper">
+          <app-formateur-select id="formateur" [(ngModel)]="signup.formateur" required></app-formateur-select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-signup" *ngIf="!submitted">
+    <div class="signup-header">
+      <h2>Inscription à l'atelier</h2>
+      <p class="signup-subtitle">Veuillez remplir le formulaire suivant pour vous inscrire</p>
+    </div>
+
+    <div class="signup-alert" *ngIf="alertMessage" [class.success]="alertType === 'success'" [class.error]="alertType === 'error'">
+      {{ alertMessage }}
+    </div>
+
+    <form class="signup-form" (ngSubmit)="onSubmit()" #atelierSignupForm="ngForm">
+      <h3>Formulaire d'inscription</h3>
+      <div class="form-grid">
+        <label>
+          <span>Nom</span>
+          <input type="text" name="lastName" [(ngModel)]="signup.lastName" required />
+        </label>
+
+        <label>
+          <span>Prénom</span>
+          <input type="text" name="firstName" [(ngModel)]="signup.firstName" required />
+        </label>
+
+        <label>
+          <span>Numéro de téléphone</span>
+          <input type="tel" name="phone" [(ngModel)]="signup.phone" required />
+        </label>
+
+        <label>
+          <span>Âge</span>
+          <input type="number" name="age" [(ngModel)]="signup.age" min="1" required />
+        </label>
+
+        <label>
+          <span>Genre</span>
+          <select name="gender" [(ngModel)]="signup.gender" required>
+            <option value="">-- Sélectionner un genre --</option>
+            <option value="male">Garçon</option>
+            <option value="female">Fille</option>
+          </select>
+        </label>
+
+        <div class="form-actions">
+          <button class="primary-btn" type="submit" [disabled]="submitted">Envoyer</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="detail-signup success" *ngIf="submitted">
+    <div class="success-message">
+      <h2>Inscription réussie !</h2>
+      <p>Votre demande d'inscription a bien été enregistrée.</p>
+      <p>Vous recevrez bientôt une confirmation par email.</p>
+    </div>
+  </div>
+</div>

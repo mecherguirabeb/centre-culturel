@@ -1,0 +1,35 @@
+<div class="formateur-select">
+  <label>
+    <span>Formateur</span>
+    <div class="select-wrapper">
+      <select 
+        [id]="id" 
+        [name]="id"
+        [required]="required"
+        [ngModel]="selectedFormateurId"
+        (ngModelChange)="onFormateurChange($event)"
+      >
+        <option value="">-- Sélectionner un formateur --</option>
+        <option 
+          *ngFor="let formateur of formateursService.formateurs()" 
+          [value]="formateur.id"
+        >
+          {{ formateursService.getFormateurLabel(formateur) }}
+        </option>
+        <option value="manual">-- Saisir manuellement --</option>
+      </select>
+    </div>
+  </label>
+
+  <div class="manual-input" *ngIf="selectedFormateurId === 'manual'">
+    <label>
+      <span>Nom du formateur</span>
+      <input 
+        type="text" 
+        [ngModel]="manualFormateurName"
+        (ngModelChange)="manualFormateurName = $event" 
+        placeholder="Entrez le nom du formateur"
+      />
+    </label>
+  </div>
+</div>
