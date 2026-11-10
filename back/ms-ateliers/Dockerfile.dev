@@ -1,0 +1,24 @@
+FROM node:22-alpine
+RUN apk add --no-cache curl
+
+WORKDIR /app
+
+# 1. Installer les dépendances (cachées si package.json n'a pas changé)
+COPY package*.json ./
+COPY scripts/ ./scripts/
+RUN npm pkg delete scripts.preinstall && npm install --legacy-peer-deps
+
+# 2. Copier le code source
+COPY . .
+
+# 3. Compiler le TypeScript une première fois dans l'image
+#    Cela garantit que dist/ existe et appartient à root (pas de conflit hôte)
+#    deleteOutDir:false dans nest-cli.json évite la suppression au redémarrage du watcher
+RUN npm run build
+
+EXPOSE 3000
+
+ENV WATCHPACK_POLLING=true
+
+# En dev, on relance uniquement le watcher (dist/ est déjà compilé par le RUN ci-dessus)
+CMD ["npm", "run", "start:dev"]

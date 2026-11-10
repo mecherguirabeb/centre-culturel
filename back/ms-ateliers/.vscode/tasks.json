@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "npm: start",
+      "type": "npm",
+      "script": "start",
+      "group": "build",
+      "problemMatcher": [],
+      "detail": "Compiles and starts the application in production mode."
+    },
+    {
+      "label": "npm: start:dev",
+      "type": "npm",
+      "script": "start:dev",
+      "group": "build",
+      "problemMatcher": [],
+      "detail": "Compiles and starts the application in development mode."
+    },
+    {
+      "label": "npm: build",
+      "type": "npm",
+      "script": "build",
+      "group": "build",
+      "problemMatcher": [],
+      "detail": "Compiles the application."
+    },
+    {
+      "label": "npm: test",
+      "type": "npm",
+      "script": "test",
+      "group": "test",
+      "problemMatcher": [],
+      "detail": "Runs unit tests."
+    },
+    {
+      "label": "npm: test:e2e",
+      "type": "npm",
+      "script": "test:e2e",
+      "group": "test",
+      "problemMatcher": [],
+      "detail": "Runs end-to-end tests."
+    }
+  ]
+}
