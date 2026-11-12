@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: dose-dart-api
+    runtime: node
+    rootDir: back/ms-ateliers
+    buildCommand: npm install --legacy-peer-deps && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        sync: false   # A remplir dans le dashboard Render
+      - key: JWT_SECRET
+        sync: false   # A remplir dans le dashboard Render
+      - key: JWT_EXPIRES_IN
+        value: 24h
+      - key: FRONTEND_URL
+        sync: false   # A remplir apres avoir deploye le front sur Vercel
+      - key: MEDIA_DRIVER
+        value: disk   # Changer en "s3" si vous configurez un bucket S3/Cloudflare R2

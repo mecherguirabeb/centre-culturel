@@ -46,9 +46,14 @@ import { WorkshopModule } from './modules/workshop/workshop.module.js';
         type: 'postgres',
         url: configService.get<string>('DATABASE_URL'),
         entities: [User, Workshop, EventEntity, WorkshopRegistration, EventRegistration, ActivityRegistration, SiteContentSection],
-        synchronize: true, // Mettre à true en développement pour la synchronisation automatique
+        // synchronize uniquement en developpement - dangereux en production (peut supprimer des colonnes)
+        synchronize: configService.get<string>('NODE_ENV') !== 'production',
         migrationsRun: false,
         logging: ['error', 'warn'],
+        // SSL requis par Neon.tech en production
+        ssl: configService.get<string>('NODE_ENV') === 'production'
+          ? { rejectUnauthorized: false }
+          : false,
       }),
       inject: [ConfigService],
     }),
