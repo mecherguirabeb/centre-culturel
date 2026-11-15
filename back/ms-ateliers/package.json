@@ -7,7 +7,6 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "preinstall": "npm install --legacy-peer-deps",
     "build": "nest build",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
