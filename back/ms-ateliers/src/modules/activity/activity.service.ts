@@ -58,8 +58,21 @@ export class ActivityService {
       createdAt: new Date(),
     };
 
-    if (await this.hasDuplicate(id, record)) {
-      throw new ConflictException('Une inscription identique a déjà été enregistrée pour cette activité.');
+    const existing = await this.findDuplicate(id, record);
+    if (existing) {
+      const createdAt =
+        existing.createdAt instanceof Date ? existing.createdAt.toISOString() : String(existing.createdAt);
+      const pdfPath = await this.generatePdf({ ...existing, createdAt }, id);
+      const fileName = pdfPath.split(/[\\/]/).pop() ?? `activity-inscription-${id}-${existing.id}.pdf`;
+      return {
+        activityId: id,
+        message: 'Vous êtes déjà inscrit(e) à cette activité. Voici votre fiche de confirmation.',
+        registration: { ...existing, createdAt },
+        pdf: {
+          filename: fileName,
+          path: `/storage/pdfs/activities/${fileName}`,
+        },
+      };
     }
 
     if (this.dataSource) {
@@ -144,32 +157,39 @@ export class ActivityService {
     };
   }
 
-  private async hasDuplicate(id: number, record: any) {
+  private async findDuplicate(id: number, record: any) {
     const targetFirstName = this.normalize(record.firstName);
     const targetLastName = this.normalize(record.lastName);
     const targetEmail = this.normalize(record.email);
     const targetPhone = this.normalize(record.phone);
 
+    const matches = (item: any) => {
+      const sameFirstName = this.normalize(item.firstName) === targetFirstName;
+      const sameLastName = this.normalize(item.lastName) === targetLastName;
+      const itemPhone = this.normalize(item.phone ?? '');
+      const itemEmail = this.normalize(item.email ?? '');
+
+      if (sameFirstName && sameLastName) {
+        if (targetPhone && itemPhone) {
+          return itemPhone === targetPhone;
+        }
+        if (targetEmail && itemEmail) {
+          return itemEmail === targetEmail;
+        }
+        return true;
+      }
+      return false;
+    };
+
     if (this.dataSource) {
       const rows = await this.dataSource
         .getRepository(ActivityRegistration)
         .find({ where: { activityId: id } });
-      return rows.some((item) => {
-        const sameFirstName = this.normalize(item.firstName) === targetFirstName;
-        const sameLastName = this.normalize(item.lastName) === targetLastName;
-        const sameEmail = this.normalize(item.email) === targetEmail;
-        const samePhone = !targetPhone || this.normalize(item.phone ?? '') === targetPhone;
-        return sameFirstName && sameLastName && (sameEmail || samePhone);
-      });
+      return rows.find(matches) ?? null;
     }
 
-    return (this.registrations[id] ?? []).some((item) => {
-      const sameFirstName = this.normalize(item.firstName) === targetFirstName;
-      const sameLastName = this.normalize(item.lastName) === targetLastName;
-      const sameEmail = this.normalize(item.email) === targetEmail;
-      const samePhone = !targetPhone || this.normalize(item.phone) === targetPhone;
-      return sameFirstName && sameLastName && (sameEmail || samePhone);
-    });
+    const rows = this.registrations[id] ?? [];
+    return rows.find(matches) ?? null;
   }
 
   private normalize(value?: string | null) {

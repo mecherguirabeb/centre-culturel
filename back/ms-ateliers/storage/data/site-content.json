@@ -1,180 +1,37 @@
 {
-  "workshops": [
-    {
-      "id": 2,
-      "age": "22-23",
-      "color": "sunset",
-      "image": "http://localhost:3000/media/320cf47d-052e-4316-b63d-9d2bc513d136.jpg",
-      "seats": "70",
-      "title": "test",
-      "category": "art",
-      "description": "test",
-      "longDescription": "test"
-    },
-    {
-      "id": 3,
-      "age": "22-23",
-      "color": "sunset",
-      "image": "http://localhost:3000/media/be46cabc-12f0-469d-89f7-462901ee518c.jpg",
-      "seats": "11",
-      "title": "testt",
-      "category": "dance",
-      "description": "testt",
-      "longDescription": "hhhhhhhhhhhhhhhhhhhhh"
-    },
-    {
-      "id": 4,
-      "age": "22-23",
-      "color": "sunset",
-      "image": "http://localhost:3000/media/15b9b667-a27c-4365-a907-b6929133bb13.webp",
-      "seats": "70",
-      "title": "dance",
-      "category": "art",
-      "description": "dance",
-      "backgroundImage": "http://localhost:3000/media/0375b892-3245-4591-b5e8-0771918457c7.webp",
-      "longDescription": "dance"
-    }
-  ],
-  "activities": [
-    {
-      "id": 2,
-      "date": "23/04/2027",
-      "time": "14:30",
-      "cover": "http://localhost:3000/media/9a110496-0150-4de8-9577-e413186df781.jpg",
-      "title": "tst",
-      "gallery": [],
-      "trainer": "wassim  Mechergui",
-      "capacity": 10,
-      "location": "bizerte",
-      "subtitle": "",
-      "description": "vv",
-      "participants": 10
-    },
-    {
-      "id": 3,
-      "date": "23/04/2027",
-      "time": "14:30",
-      "cover": "http://localhost:3000/media/8fad4d74-4cb8-4436-bc0c-a6af995aa4e2.jpg",
-      "title": "tst",
-      "gallery": [],
-      "trainer": "Rabeb rabeeb",
-      "capacity": 88,
-      "location": "bizerte",
-      "subtitle": "",
-      "description": "tst",
-      "participants": 77
-    },
-    {
-      "id": 4,
-      "date": "gggggggggggggg",
-      "time": "14:30",
-      "cover": "http://localhost:3000/media/fa11a273-19af-4742-8be5-560e1797755c.png",
-      "title": "gggggggggggggg",
-      "gallery": [],
-      "trainer": "Rabeb rabeeb",
-      "capacity": 26,
-      "location": "bizerte",
-      "subtitle": "",
-      "description": "ggg",
-      "participants": 14
-    },
-    {
-      "id": 5,
-      "date": "qq",
-      "time": "14:30",
-      "cover": "http://localhost:3000/media/16ecacb2-c59c-4195-8586-e62c93bab2f9.png",
-      "title": "qq",
-      "gallery": [],
-      "trainer": "wassim  Mechergui",
-      "capacity": 77,
-      "location": "bizerte",
-      "subtitle": "",
-      "description": "dddddddd",
-      "participants": 77
-    },
-    {
-      "id": 6,
-      "date": "23/04/2027",
-      "time": "14:30",
-      "cover": "http://localhost:3000/media/0fdd35b5-f6f7-4195-980e-148642b68202.webp",
-      "title": "hi",
-      "gallery": [
-        "http://localhost:3000/media/0fdd35b5-f6f7-4195-980e-148642b68202.webp"
-      ],
-      "trainer": "wassim  Mechergui",
-      "capacity": 10,
-      "location": "bizerte",
-      "subtitle": "",
-      "description": "hhhhhhhhhhhhhhhhhhhhhhh",
-      "participants": 10
-    }
-  ],
+  "workshops": [],
+  "activities": [],
   "events": [
     {
-      "id": 1,
+      "title": "dance",
       "date": "23/04/2027",
       "time": "14:30",
-      "type": "dev",
-      "title": "dev",
+      "type": "art",
+      "description": "test",
+      "trainer": "Rabeb  Mechergui",
+      "participants": 7,
+      "capacity": 16,
+      "cover": "/media/9a2907a7-aed9-4781-ba98-7b4b1d407990.webp",
       "gallery": [
-        "http://localhost:3000/media/a0dc75f1-8842-41e9-b778-85bb3055f6b9.jpg"
+        "/media/9a2907a7-aed9-4781-ba98-7b4b1d407990.webp"
       ],
-      "trainer": "wassim  Mechergui",
-      "capacity": 70,
-      "location": "bizerte",
-      "description": "sec",
-      "participants": 11
+      "location": "dose dart",
+      "backgroundImage": "",
+      "id": 1
     }
   ],
   "trainers": [
     {
-      "id": 1,
-      "bio": "hi",
       "name": " Mechergui",
-      "image": "http://localhost:3000/media/2cf8af62-1715-4926-a569-8dde636f825d.jpg",
-      "workshop": "dev",
-      "firstname": "wassim",
-      "specialty": "dev"
-    },
-    {
-      "id": 2,
-      "bio": "hhh",
-      "name": "rabeeb",
-      "image": "http://localhost:3000/media/ae7bb7eb-77ee-4e7c-884a-ed0d84ae4eab.jpg",
-      "workshop": "dev",
       "firstname": "Rabeb",
-      "specialty": "dev"
-    },
-    {
-      "name": "las3ed",
-      "firstname": "lmay",
       "specialty": "dev",
       "workshop": "dev",
-      "image": "4e15-bc0b-22d07e4384a7.jpg",
-      "bio": "hhhhhh",
-      "id": 3
-    }
-  ],
-  "news": [
-    {
-      "title": "tst",
-      "summary": "res",
-      "date": "23/04/2027",
-      "badge": "",
-      "image": "",
-      "featuredInTicker": true,
+      "image": "/media/657b0765-b364-447e-a9d4-b8a971557d18.jpg",
+      "bio": "developpeuse web",
       "id": 1
-    },
-    {
-      "title": "ff",
-      "summary": "ff",
-      "date": "ff",
-      "badge": "",
-      "image": "",
-      "featuredInTicker": true,
-      "id": 2
     }
   ],
+  "news": [],
   "members": [],
   "workshopRegistrations": [
     {

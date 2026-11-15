@@ -297,6 +297,18 @@ export class SiteContentService {
     return saved;
   }
 
+  getWorkshopRegistration(id: number) {
+    return this.content.workshopRegistrations.find((r) => r.id === id);
+  }
+
+  getEventRegistration(id: number) {
+    return this.content.eventRegistrations.find((r) => r.id === id);
+  }
+
+  getActivityRegistration(id: number) {
+    return this.content.activityRegistrations.find((r) => r.id === id);
+  }
+
   async deleteActivityRegistration(id: number) {
     const index = this.content.activityRegistrations.findIndex((item) => item.id === id);
     if (index === -1) {
