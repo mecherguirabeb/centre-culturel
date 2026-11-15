@@ -85,7 +85,29 @@ export class EvenementDetailComponent implements OnInit {
 
   get event(): EventItem | undefined {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    return this.store.sections().events.find((item: any) => Number(item.id) === id);
+    const foundEvent = this.store.sections().events.find((item: any) => Number(item.id) === id);
+    if (foundEvent) return foundEvent;
+
+    // Si c'est une nouveauté affichée comme événement
+    const foundNews = this.store.sections().news.find((item: any) => Number(item.id) === id);
+    if (foundNews) {
+      return {
+        id: foundNews.id,
+        title: foundNews.title,
+        description: foundNews.summary || foundNews.description || '',
+        date: foundNews.date || '',
+        time: foundNews.time || '',
+        type: 'Nouveauté',
+        cover: foundNews.cover || foundNews.image || '',
+        gallery: foundNews.gallery || (foundNews.cover || foundNews.image ? [foundNews.cover || foundNews.image] : []),
+        location: foundNews.location || 'Dose d’art',
+        trainer: foundNews.trainer || 'Équipe Dose d’art',
+        capacity: foundNews.capacity || 50,
+        participants: foundNews.participants || 0,
+      } as any;
+    }
+
+    return undefined;
   }
 
   get photos(): string[] {

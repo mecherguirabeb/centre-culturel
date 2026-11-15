@@ -1,3 +1,4 @@
+import { uniquePhotos } from '../../shared/media-photos';
 import { CommonModule, Location } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -77,10 +78,7 @@ export class ActiviteDetailComponent implements OnInit {
   }
 
   get photos(): string[] {
-    const item = this.activity as any;
-    if (!item) return [];
-    const list = [item.cover, ...(Array.isArray(item.gallery) ? item.gallery : [])].filter(Boolean);
-    return [...new Set(list)];
+    return uniquePhotos(this.activity);
   }
 
   get currentImageIndex(): number {

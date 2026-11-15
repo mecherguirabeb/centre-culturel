@@ -57,7 +57,24 @@ export class EvenementsComponent implements OnInit {
   searchTerm = '';
 
   get events() {
-    return this.store.sections().events;
+    const rawEvents = this.store.sections().events;
+    // Nouveautés non cochées dans la bande d'actualités -> affichées comme événements
+    const newsAsEvents = this.store.sections().news
+      .filter((news: any) => !news.featuredInTicker)
+      .map((news: any) => ({
+        id: news.id,
+        title: news.title,
+        description: news.summary || news.description || '',
+        date: news.date || '',
+        time: news.time || '',
+        location: news.location || 'Dose d’art',
+        type: 'Nouveauté',
+        cover: news.cover || news.image || (Array.isArray(news.gallery) ? news.gallery[0] : ''),
+        gallery: Array.isArray(news.gallery) ? news.gallery : (news.cover || news.image ? [news.cover || news.image] : []),
+        isNews: true,
+      }));
+
+    return [...rawEvents, ...newsAsEvents];
   }
 
   ngOnInit(): void {

@@ -233,16 +233,36 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     })),
   );
 
-  readonly eventCards = computed(() =>
-    this.sortUpcoming(this.store.sections().events).map((event: any) => ({
+  readonly eventCards = computed(() => {
+    const rawEvents = this.store.sections().events;
+    const newsAsEvents = this.store.sections().news
+      .filter((news: any) => !news.featuredInTicker)
+      .map((news: any) => ({
+        id: news.id,
+        title: news.title,
+        description: news.summary || news.description || '',
+        date: news.date || '',
+        time: news.time || '',
+        location: news.location || 'Dose d’art',
+        type: 'Nouveauté',
+        cover: toAbsoluteMedia(news.cover || news.image || news.gallery?.[0] || ''),
+        gallery: Array.isArray(news.gallery)
+          ? news.gallery.map((img: string) => toAbsoluteMedia(img))
+          : (news.cover || news.image ? [toAbsoluteMedia(news.cover || news.image)] : []),
+        isNews: true,
+      }));
+
+    const all = [...rawEvents, ...newsAsEvents];
+
+    return this.sortUpcoming(all).map((event: any) => ({
       ...event,
       cover: toAbsoluteMedia(event?.cover || event?.gallery?.[0] || event?.image || ''),
       gallery: Array.isArray(event?.gallery) ? event.gallery.map((img: string) => toAbsoluteMedia(img)) : [],
       meta: this.metaLine(event),
       day: this.dayOf(event?.date),
       monthLabel: this.monthOf(event?.date),
-    })),
-  );
+    }));
+  });
 
   /** Les nouveautés n’ont pas d’image : cartes texte, de la plus récente à la plus ancienne. */
   readonly newsCards = computed(() =>

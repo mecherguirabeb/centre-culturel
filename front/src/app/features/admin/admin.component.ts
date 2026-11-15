@@ -309,7 +309,17 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
                 <label><span>Date</span><input type="text" [(ngModel)]="draft['date']" name="date" /></label>
                 <label class="full-width"><span>Résumé</span><textarea [(ngModel)]="draft['summary']" name="summary" rows="3"></textarea></label>
                 <label class="checkbox-field"><input type="checkbox" [(ngModel)]="draft['featuredInTicker']" name="featuredInTicker" /> Afficher dans la bande d’actualités</label>
-              </ng-container>
+
+                  <div class="photo-field">
+                    <label>
+                      <span>Photo (affichée si l’actualité apparaît dans les événements)</span>
+                      <input type="file" accept="image/*" [disabled]="isUploading" (change)="onImageFileSelected($event)" name="newsImageFile" />
+                    </label>
+                    <div class="image-preview" *ngIf="draft['image'] || draft['cover']">
+                      <img [src]="draft['image'] || draft['cover']" alt="Aperçu de la photo" width="120" height="120" />
+                    </div>
+                  </div>
+                </ng-container>
 
               <div class="form-actions">
                 <button class="primary-btn" type="submit" [disabled]="isSubmittingForm">{{ isSubmittingForm ? 'Enregistrement...' : 'Enregistrer' }}</button>
@@ -1174,10 +1184,11 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (section === 'news') {
       return {
         title: draft['title'] ?? '',
-        summary: draft['summary'] ?? '',
         date: draft['date'] ?? '',
+        summary: draft['summary'] ?? '',
         badge: draft['badge'] ?? '',
-        image: draft['image'] ?? '',
+        image: draft['image'] ?? draft['cover'] ?? '',
+        cover: draft['cover'] ?? draft['image'] ?? '',
         featuredInTicker: Boolean(draft['featuredInTicker']),
       };
     }
