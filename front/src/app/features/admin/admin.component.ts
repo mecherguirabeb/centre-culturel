@@ -164,6 +164,7 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
             <p class="eyebrow">Espace administrateur</p>
             <h1>{{ sectionLabel }}</h1>
           </div>
+          <button type="button" class="danger-btn" (click)="cleanDatabase()" style="padding: 10px 18px; font-weight: 700; cursor: pointer;">ğŸ—‘ï¸ Vider toute la base de donnÃ©es</button>
         </header>
 
         <div *ngIf="alertText" class="alert-box">{{ alertText }}</div>
@@ -824,8 +825,8 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   cleanDatabase() {
     this.confirmAction = {
-      title: 'Nettoyer toute la base de données',
-      message: 'Attention : cette action va supprimer toutes les données de test (ateliers, activités, événements, formateurs, inscriptions) pour repartir avec un site complètement propre. Cette action est irréversible.',
+      title: 'Nettoyer toute la base de donnï¿½es',
+      message: 'Attention : cette action va supprimer toutes les donnï¿½es de test (ateliers, activitï¿½s, ï¿½vï¿½nements, formateurs, inscriptions) pour repartir avec un site complï¿½tement propre. Cette action est irrï¿½versible.',
       confirmText: 'Oui, tout nettoyer',
       kind: 'danger',
       action: async () => {
