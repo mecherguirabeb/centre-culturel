@@ -46,8 +46,8 @@ import { WorkshopModule } from './modules/workshop/workshop.module.js';
         type: 'postgres',
         url: configService.get<string>('DATABASE_URL'),
         entities: [User, Workshop, EventEntity, WorkshopRegistration, EventRegistration, ActivityRegistration, SiteContentSection],
-        // synchronize uniquement en developpement - dangereux en production (peut supprimer des colonnes)
-        synchronize: configService.get<string>('NODE_ENV') !== 'production',
+        // synchronize à true pour créer automatiquement les tables dans la BDD Neon
+        synchronize: true,
         migrationsRun: false,
         logging: ['error', 'warn'],
         // SSL requis par Neon.tech en production
