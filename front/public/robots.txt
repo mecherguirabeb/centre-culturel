@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/stats
+
+Sitemap: https://dosedart.vercel.app/sitemap.xml
