@@ -825,17 +825,30 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   cleanDatabase() {
     this.confirmAction = {
-      title: 'Nettoyer toute la base de donn�es',
-      message: 'Attention : cette action va supprimer toutes les donn�es de test (ateliers, activit�s, �v�nements, formateurs, inscriptions) pour repartir avec un site compl�tement propre. Cette action est irr�versible.',
+      title: 'Nettoyer toute la base de données',
+      message: 'Attention : cette action va supprimer toutes les données de test (ateliers, activités, événements, formateurs, actualités) pour repartir avec un site complètement propre. Cette action est irréversible.',
       confirmText: 'Oui, tout nettoyer',
       kind: 'danger',
       action: async () => {
         try {
           await this.store.resetAll();
-          this.resetDraft();
-        } catch (error) {
-          console.error('Erreur lors du nettoyage:', error);
+        } catch {
+          const sections: Array<'workshops' | 'activities' | 'events' | 'trainers' | 'news'> = ['workshops', 'activities', 'events', 'trainers', 'news'];
+          const data = this.siteData;
+          for (const sec of sections) {
+            const list = [...(data[sec] || [])];
+            for (const item of list) {
+              if (item?.id) {
+                try {
+                  await this.store.remove(sec, item.id);
+                } catch {}
+              }
+            }
+          }
+          await this.store.reload();
         }
+        this.resetDraft();
+        this.syncView();
       },
     };
   }

@@ -35,22 +35,21 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Mots du titre du hero : chacun apparaît l’un après l’autre. */
   readonly heroWords = ['Des', 'ateliers', 'inspirants', 'pour', 'apprendre,', 'créer', 'et', 's’épanouir.'];
 
-  get workshops() {
-    return this.store.sections().workshops.map((workshop: any) => ({
+  readonly workshops = computed(() =>
+    this.store.sections().workshops.map((workshop: any) => ({
       ...workshop,
       image: toAbsoluteMedia(workshop?.image || workshop?.gallery?.[0] || workshop?.cover || ''),
       gallery: Array.isArray(workshop?.gallery) ? workshop.gallery.map((img: string) => toAbsoluteMedia(img)) : []
-    }));
-  }
+    }))
+  );
 
-  get trainers() {
-    return this.store.sections().trainers.map((trainer: any) => ({
+  readonly trainers = computed(() =>
+    this.store.sections().trainers.map((trainer: any) => ({
       ...trainer,
       image: toAbsoluteMedia(trainer?.image || trainer?.gallery?.[0] || trainer?.cover || ''),
       gallery: Array.isArray(trainer?.gallery) ? trainer.gallery.map((img: string) => toAbsoluteMedia(img)) : []
-    }));
-  }
-
+    }))
+  );
   get tickerNews() {
     return this.store.tickerNews();
   }
@@ -58,7 +57,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   private explicitWorkshop: any = null;
 
   get selectedWorkshop() {
-    return this.explicitWorkshop ?? this.workshops[0] ?? null;
+    return this.explicitWorkshop ?? this.workshops()[0] ?? null;
   }
 
   set selectedWorkshop(workshop: any) {

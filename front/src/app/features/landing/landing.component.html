@@ -119,13 +119,13 @@
   </section>
 
   <!-- ===== Ateliers ===== -->
-  <section *ngIf="workshops.length" id="ateliers" class="catalog-section">
+  <section *ngIf="workshops().length" id="ateliers" class="catalog-section">
     <div class="section-heading reveal">
       <h2 class="section-title">Ateliers</h2>
     </div>
 
     <div class="workshop-grid">
-      <article *ngFor="let workshop of workshops; let i = index" class="workshop-card reveal {{ workshop.color }}" [style.--d]="(i % 3) * 110 + 'ms'">
+      <article *ngFor="let workshop of workshops(); let i = index" class="workshop-card reveal {{ workshop.color }}" [style.--d]="(i % 3) * 110 + 'ms'">
         <div class="workshop-photo" *ngIf="workshop.image">
           <img [src]="workshop.image" [alt]="workshop.title" (error)="onImgError($event)" />
         </div>
@@ -147,13 +147,13 @@
   </section>
 
   <!-- ===== Formateurs ===== -->
-  <section *ngIf="trainers.length" id="formateurs" class="trainers-section">
+  <section *ngIf="trainers().length" id="formateurs" class="trainers-section">
     <div class="section-heading reveal">
       <h2 class="section-title">Formateurs</h2>
     </div>
 
     <div class="trainer-grid">
-      <article *ngFor="let trainer of trainers; let i = index" class="trainer-card reveal" [style.--d]="(i % 4) * 90 + 'ms'">
+      <article *ngFor="let trainer of trainers(); let i = index" class="trainer-card reveal" [style.--d]="(i % 4) * 90 + 'ms'">
         <div class="trainer-photo" *ngIf="trainer.image">
           <img [src]="trainer.image" [alt]="trainer.name + ' ' + trainer.firstname" (error)="onImgError($event)" />
         </div>

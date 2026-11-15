@@ -144,6 +144,15 @@
       "workshop": "dev",
       "firstname": "Rabeb",
       "specialty": "dev"
+    },
+    {
+      "name": "las3ed",
+      "firstname": "lmay",
+      "specialty": "dev",
+      "workshop": "dev",
+      "image": "4e15-bc0b-22d07e4384a7.jpg",
+      "bio": "hhhhhh",
+      "id": 3
     }
   ],
   "news": [
