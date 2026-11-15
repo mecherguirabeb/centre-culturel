@@ -76,14 +76,26 @@ export class SiteContentService {
   }
 
   getPublic(): PublicSitePayload {
-    const tickerNews = this.content.news.filter((item) => item.featuredInTicker);
+    const tickerNews = (this.content.news || []).filter((item) => item.featuredInTicker);
+    const tickerEvents = (this.content.events || [])
+      .filter((item: any) => item.featuredInTicker)
+      .map((item: any) => ({
+        id: item.id,
+        title: item.title,
+        date: item.date || '',
+        badge: item.type || 'ÉVÉNEMENT',
+        summary: item.description ?? '',
+        image: item.cover || '',
+        featuredInTicker: true,
+      }));
+    const combinedTicker = [...tickerNews, ...tickerEvents];
     return {
       workshops: structuredClone(this.content.workshops),
       activities: structuredClone(this.content.activities),
       events: structuredClone(this.content.events),
       trainers: structuredClone(this.content.trainers),
       news: structuredClone(this.content.news),
-      tickerNews: structuredClone(tickerNews.length ? tickerNews : this.content.news.slice(0, 3)),
+      tickerNews: structuredClone(combinedTicker.length ? combinedTicker : this.content.news.slice(0, 3)),
     };
   }
 

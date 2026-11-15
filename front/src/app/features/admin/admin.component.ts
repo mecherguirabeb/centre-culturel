@@ -269,6 +269,8 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
                 <label class="full-width"><span>Description</span><textarea [(ngModel)]="draft['description']" name="description" rows="3"></textarea></label>
 
                 <div class="photo-field">
+                  <label class="checkbox-field"><input type="checkbox" [(ngModel)]="draft['featuredInTicker']" name="eventFeaturedInTicker" /> Afficher dans la bande d’actualités</label>
+
                   <span class="photo-field-title">Photos de l’événement</span>
                   <app-photo-uploader [(photos)]="draftPhotos"></app-photo-uploader>
                 </div>

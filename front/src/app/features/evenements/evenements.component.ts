@@ -59,9 +59,7 @@ export class EvenementsComponent implements OnInit {
   get events() {
     const rawEvents = this.store.sections().events;
     // Nouveautés non cochées dans la bande d'actualités -> affichées comme événements
-    const newsAsEvents = this.store.sections().news
-      .filter((news: any) => !news.featuredInTicker)
-      .map((news: any) => ({
+    const newsAsEvents = this.store.sections().news.map((news: any) => ({
         id: news.id,
         title: news.title,
         description: news.summary || news.description || '',

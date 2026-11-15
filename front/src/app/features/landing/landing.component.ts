@@ -235,9 +235,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly eventCards = computed(() => {
     const rawEvents = this.store.sections().events;
-    const newsAsEvents = this.store.sections().news
-      .filter((news: any) => !news.featuredInTicker)
-      .map((news: any) => ({
+    const newsAsEvents = this.store.sections().news.map((news: any) => ({
         id: news.id,
         title: news.title,
         description: news.summary || news.description || '',
