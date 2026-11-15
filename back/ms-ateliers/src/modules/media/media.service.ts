@@ -1,9 +1,13 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream, existsSync, mkdirSync } from 'node:fs';
 import { promises as fsp } from 'node:fs';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
+import { MediaFile } from '../../entities/media-file.entity.js';
 
 export type StoredMedia = { key: string; url: string };
 
@@ -32,7 +36,7 @@ function detectFormat(buffer: Buffer): ImageFormat | null {
   if (head[0] === 0x89 && text(1, 3) === 'PNG') {
     return FORMATS.find((format) => format.ext === 'png') ?? null;
   }
-  if (text(0, 3) === 'GIF' && text(3, 3) === '89a' || text(0, 3) === 'GIF' && text(3, 3) === '87a') {
+  if ((text(0, 3) === 'GIF' && text(3, 3) === '89a') || (text(0, 3) === 'GIF' && text(3, 3) === '87a')) {
     return FORMATS.find((format) => format.ext === 'gif') ?? null;
   }
   if (text(0, 4) === 'RIFF' && text(8, 4) === 'WEBP') {
@@ -42,10 +46,6 @@ function detectFormat(buffer: Buffer): ImageFormat | null {
   return null;
 }
 
-/**
- * Les photos sont stockées hors du document de contenu : celui-ci ne garde que la clé,
- * sinon chaque visiteur téléchargerait toutes les images du site.
- */
 @Injectable()
 export class MediaService {
   private readonly driver = process.env.MEDIA_DRIVER === 's3' ? 's3' : 'disk';
@@ -53,6 +53,10 @@ export class MediaService {
   private readonly region = process.env.S3_REGION ?? 'us-east-1';
   private readonly endpoint = process.env.S3_ENDPOINT;
   private s3Client: S3Client | null = null;
+
+  constructor(
+    @InjectDataSource() private readonly dataSource?: DataSource,
+  ) {}
 
   get mode(): 's3' | 'disk' {
     return this.driver;
@@ -73,13 +77,25 @@ export class MediaService {
     if (this.driver === 's3') {
       await this.sendObject(key, file.buffer, format);
     } else {
-      // Ne pas essayer d'écrire sur le système de fichiers si le chemin est invalide
+      // 1. Sauvegarde dans le cache disque local
       try {
         const dir = this.diskDir();
         await fsp.writeFile(join(dir, key), file.buffer);
       } catch (error) {
-        console.error('Erreur d\'accès au système de fichiers:', error);
-        throw new BadRequestException('Impossible d\'enregistrer le fichier sur le système de fichiers.');
+        console.error('Erreur écriture disque média:', error);
+      }
+
+      // 2. Sauvegarde permanente dans la BDD Neon PostgreSQL
+      if (this.dataSource) {
+        try {
+          await this.dataSource.getRepository(MediaFile).save({
+            key,
+            contentType: format.contentType,
+            data: file.buffer.toString('base64'),
+          });
+        } catch (dbError) {
+          console.error('Erreur sauvegarde média BDD:', dbError);
+        }
       }
     }
 
@@ -104,17 +120,37 @@ export class MediaService {
       return { stream: response.Body as NodeJS.ReadableStream, contentType: format.contentType };
     }
 
+    // 1. Essayer depuis le cache disque local
     try {
-      const path = this.diskPath(key);
-      if (!existsSync(path)) {
-        throw new BadRequestException('Média introuvable.');
+      const localPath = this.diskPath(key);
+      if (existsSync(localPath)) {
+        return { stream: createReadStream(localPath), contentType: format.contentType };
       }
+    } catch {}
 
-      return { stream: createReadStream(path), contentType: format.contentType };
-    } catch (error) {
-      console.error('Erreur d\'accès au système de fichiers:', error);
-      throw new BadRequestException('Impossible d\'accéder au média sur le système de fichiers.');
+    // 2. Si non présent sur disque (ex: redémarrage Render), charger depuis la BDD Neon
+    if (this.dataSource) {
+      try {
+        const record = await this.dataSource.getRepository(MediaFile).findOne({ where: { key } });
+        if (record?.data) {
+          const buffer = Buffer.from(record.data, 'base64');
+          // Mettre en cache disque local pour les prochaines requêtes
+          try {
+            const dir = this.diskDir();
+            await fsp.writeFile(join(dir, key), buffer);
+          } catch {}
+
+          return {
+            stream: Readable.from(buffer),
+            contentType: record.contentType || format.contentType,
+          };
+        }
+      } catch (dbError) {
+        console.error('Erreur lecture média BDD:', dbError);
+      }
     }
+
+    throw new BadRequestException('Média introuvable.');
   }
 
   /** Sert aussi au script de migration pour rapatrier les anciennes images base64. */
@@ -157,7 +193,7 @@ export class MediaService {
     this.s3Client = new S3Client({
       region: this.region,
       endpoint: this.endpoint,
-      forcePathStyle: true, // MinIO ne sert pas les buckets en mode virtuel-host.
+      forcePathStyle: true,
       credentials: { accessKeyId, secretAccessKey },
     });
 
@@ -177,7 +213,6 @@ export class MediaService {
   }
 
   private diskPath(key: string) {
-    // La clé vient de l'URL : on interdit toute traversée de chemin.
     if (!/^[a-f0-9-]+\.(jpg|png|gif|webp)$/i.test(key)) {
       throw new BadRequestException('Média inconnu.');
     }

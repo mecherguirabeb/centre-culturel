@@ -10,6 +10,7 @@ import { User } from './entities/user.entity.js';
 import { Workshop } from './entities/workshop.entity.js';
 import { WorkshopRegistration } from './entities/workshop-registration.entity.js';
 import { SiteContentSection } from './entities/site-content-section.entity.js';
+import { MediaFile } from './entities/media-file.entity.js';
 import { AdminController } from './modules/admin/admin.controller.js';
 import { AdminRegistrationsController } from './modules/admin/admin-registrations.controller.js';
 import { AdminRegistrationsService } from './modules/admin/admin-registrations.service.js';
@@ -45,7 +46,7 @@ import { WorkshopModule } from './modules/workshop/workshop.module.js';
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
         url: configService.get<string>('DATABASE_URL'),
-        entities: [User, Workshop, EventEntity, WorkshopRegistration, EventRegistration, ActivityRegistration, SiteContentSection],
+        entities: [User, Workshop, EventEntity, WorkshopRegistration, EventRegistration, ActivityRegistration, SiteContentSection, MediaFile],
         // synchronize à true pour créer automatiquement les tables dans la BDD Neon
         synchronize: true,
         migrationsRun: false,

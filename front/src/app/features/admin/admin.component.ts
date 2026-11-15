@@ -897,6 +897,8 @@ export class AdminComponent implements OnInit, OnDestroy {
           this.draft[field] = url;
         } else if (this.selectedSection === 'activities' || this.selectedSection === 'events') {
           this.draft['cover'] = url;
+          this.draftPhotos = [url, ...this.draftPhotos.filter((p) => p !== url)];
+          this.draft['gallery'] = [...this.draftPhotos];
         } else {
           this.draft['image'] = url;
         }
@@ -982,8 +984,9 @@ export class AdminComponent implements OnInit, OnDestroy {
       }
 
       this.resetDraft();
-    } catch {
-      // L'erreur est déjà exposée par le store.
+      this.syncView();
+    } catch (error) {
+      this.errorMessage = this.store.error() || 'Une erreur est survenue lors de l’enregistrement.';
     } finally {
       this.isSubmittingForm = false;
       this.syncView();
@@ -1134,8 +1137,8 @@ export class AdminComponent implements OnInit, OnDestroy {
         trainer: draft['trainer'] ?? '',
         participants: Number(draft['participants'] ?? 0),
         capacity: Number(draft['capacity'] ?? 0),
-        cover: this.draftPhotos[0] ?? '',
-        gallery: [...this.draftPhotos],
+        cover: this.draftPhotos[0] ?? draft['cover'] ?? '',
+        gallery: this.draftPhotos.length ? [...this.draftPhotos] : (draft['gallery'] ?? []),
         location: draft['location'] ?? '',
       };
     }
@@ -1150,8 +1153,8 @@ export class AdminComponent implements OnInit, OnDestroy {
         trainer: draft['trainer'] ?? '',
         participants: Number(draft['participants'] ?? 0),
         capacity: Number(draft['capacity'] ?? 0),
-        cover: this.draftPhotos[0] ?? '',
-        gallery: [...this.draftPhotos],
+        cover: this.draftPhotos[0] ?? draft['cover'] ?? '',
+        gallery: this.draftPhotos.length ? [...this.draftPhotos] : (draft['gallery'] ?? []),
         location: draft['location'] ?? '',
         backgroundImage: draft['backgroundImage'] ?? '',
       };
