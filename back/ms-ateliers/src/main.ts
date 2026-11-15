@@ -10,14 +10,12 @@ const MAX_BODY_SIZE = '25mb';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // En production, restreindre le CORS à l'URL du front (variable FRONTEND_URL)
-  // En développement, tout autoriser pour simplifier le workflow local
-  const allowedOrigin = process.env.FRONTEND_URL ?? true;
+  // Autorise automatiquement les requêtes depuis Vercel (dosedart.vercel.app), localhost, et tout domaine
   app.enableCors({
-    origin: allowedOrigin,
+    origin: true,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
   });
 
   app.useBodyParser('json', { limit: MAX_BODY_SIZE });

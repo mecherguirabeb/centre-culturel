@@ -544,7 +544,26 @@ p { margin: 0; }
 }
 .success-panel h4 { font-size: 1.7rem; }
 .success-panel p { color: var(--muted); }
-.pdf-link { color: var(--teal-deep); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.pdf-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--teal-deep);
+  color: #fff !important;
+  font-weight: 700;
+  text-decoration: none !important;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(31, 94, 90, 0.3);
+  transition: transform 0.2s, background 0.2s;
+  margin: 10px 0 16px;
+  cursor: pointer;
+}
+.pdf-link:hover {
+  background: var(--teal);
+  transform: translateY(-2px);
+}
 
 /* ---------- Animations ---------- */
 

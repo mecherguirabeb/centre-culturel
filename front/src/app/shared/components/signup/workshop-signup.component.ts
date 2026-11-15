@@ -129,7 +129,7 @@ export class WorkshopSignupComponent {
         parentName: this.needsParent ? this.form.parentName : '',
       });
       this.pdfUrl = result.pdfUrl;
-      this.submitted = true;
+      this.submitted = true; if (result.pdfUrl && typeof window !== 'undefined') { window.open(result.pdfUrl, '_blank'); }
     } catch (error) {
       this.alertType = 'error';
       this.alertMessage =

@@ -88,16 +88,16 @@ p{margin:0}
 .main-nav a{position:relative;padding:8px 14px;border-radius:999px;font-size:.95rem;font-weight:600;color:var(--ink);transition:background-color .25s ease,color .25s ease}
 .main-nav a:hover{background:var(--tint);color:var(--teal-deep)}
 
-/* ---------- Bandeau dÃ©filant ---------- */
-.news-ticker-wrapper{overflow:hidden;margin:0 -24px;padding:12px 0;background:var(--ink);color:var(--cream)}
-.news-ticker-track{display:flex;width:max-content;animation:scroll 40s linear infinite}
+/* ---------- Bandeau défilant (Design lumineux & artistique) ---------- */
+.news-ticker-wrapper{overflow:hidden;margin:0 -24px 20px;padding:14px 0;background:linear-gradient(135deg,#1f5e5a 0%,#2f8782 50%,#236c67 100%);color:#ffffff;border-top:1.5px solid rgba(214,178,94,.45);border-bottom:1.5px solid rgba(214,178,94,.45);box-shadow:0 4px 20px rgba(31,94,90,.18)}
+.news-ticker-track{display:flex;width:max-content;animation:scroll 35s linear infinite}
 .news-ticker-wrapper:hover .news-ticker-track{animation-play-state:paused}
-.ticker-content{display:flex;align-items:center;gap:26px;padding-right:26px;white-space:nowrap}
-.ticker-item{font-family:var(--font-display);font-size:1.25rem;font-style:italic;color:var(--cream)}
-.ticker-separator{display:inline-block;color:var(--gold);font-size:1rem}
-.badge-new,.badge-highlight{display:inline-block;padding:2px 12px;border-radius:999px;font-family:var(--font-body);font-style:normal;font-size:.75rem;font-weight:700;letter-spacing:.04em}
-.badge-new{background:var(--gold);color:var(--ink);margin-right:10px;vertical-align:middle}
-.badge-highlight{background:var(--tint);color:var(--teal-deep)}
+.ticker-content{display:flex;align-items:center;gap:28px;padding-right:28px;white-space:nowrap}
+.ticker-item{font-family:var(--font-display);font-size:1.35rem;font-style:italic;color:#fffdf7;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.12)}
+.ticker-separator{display:inline-block;color:#f7d57f;font-size:1.1rem}
+.badge-new,.badge-highlight{display:inline-block;padding:3px 14px;border-radius:999px;font-family:var(--font-body);font-style:normal;font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.badge-new{background:#f3cf7a;color:#12312f;margin-right:12px;vertical-align:middle;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.badge-highlight{background:rgba(255,255,255,.25);color:#ffffff}
 
 /* ---------- Hero ---------- */
 .hero-section{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding:80px 0 88px}

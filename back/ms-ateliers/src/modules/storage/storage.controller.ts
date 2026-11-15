@@ -12,6 +12,8 @@ export class StorageController {
       return res.status(404).json({ message: 'PDF introuvable' });
     }
 
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${fileName}"`);
     return res.sendFile(filePath);
   }
 
@@ -22,6 +24,8 @@ export class StorageController {
       return res.status(404).json({ message: 'PDF introuvable' });
     }
 
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${fileName}"`);
     return res.sendFile(filePath);
   }
 
@@ -32,6 +36,8 @@ export class StorageController {
       return res.status(404).json({ message: 'PDF introuvable' });
     }
 
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${fileName}"`);
     return res.sendFile(filePath);
   }
 }
