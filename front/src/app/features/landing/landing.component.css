@@ -158,7 +158,7 @@ p{margin:0}
 
 /* Activités : photo en forme de galet */
 .activity-card{display:flex;flex-direction:column;background:transparent;border:none}
-.arch-frame{aspect-ratio:1/1.08;margin:10px 10px 22px;overflow:hidden;border-radius:var(--blob-a);outline:1.5px solid var(--gold);outline-offset:9px;transition:border-radius 1.2s var(--ease),outline-offset .5s var(--ease)}
+.arch-frame{aspect-ratio:unset;width:176px;height:176px;margin:10px auto 22px;overflow:hidden;border-radius:var(--blob-a);outline:1.5px solid var(--gold);outline-offset:9px;transition:border-radius 1.2s var(--ease),outline-offset .5s var(--ease)}
 .activity-cover{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
 .activity-card:hover .arch-frame{border-radius:var(--blob-b);outline-offset:13px}
 .activity-card:hover .activity-cover{transform:scale(1.07)}
@@ -167,7 +167,7 @@ p{margin:0}
 
 /* Ateliers : cartes blanches aux coins alternés */
 .workshop-card{display:flex;flex-direction:column;background:transparent;border:none}
-.workshop-photo{aspect-ratio:1/1.08;margin:10px 10px 22px;overflow:hidden;border-radius:var(--blob-a);outline:1.5px solid var(--gold);outline-offset:9px;transition:border-radius 1.2s var(--ease),outline-offset .5s var(--ease)}
+.workshop-photo{aspect-ratio:unset;width:176px;height:176px;margin:10px auto 22px;overflow:hidden;border-radius:var(--blob-a);outline:1.5px solid var(--gold);outline-offset:9px;transition:border-radius 1.2s var(--ease),outline-offset .5s var(--ease)}
 .workshop-photo img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
 .workshop-card:hover .workshop-photo{border-radius:var(--blob-b);outline-offset:13px}
 .workshop-card:hover .workshop-photo img{transform:scale(1.07)}
@@ -327,17 +327,44 @@ p{margin:0}
     font-size: 0.8rem !important;
     padding: 4px 9px !important;
   }
+
+  /* ---- Bande d'actualités : correctif mobile ---- */
+  .news-ticker-wrapper {
+    display: block !important;
+    margin: 0 -14px 16px !important; /* -14px correspond au padding du page-shell mobile */
+    padding: 10px 0 !important;
+    overflow: hidden !important;
+  }
+  .news-ticker-track {
+    animation-duration: 22s !important; /* plus rapide car moins d'espace */
+  }
+  .ticker-item {
+    font-size: 1rem !important;
+  }
+
+  /* ---- Hero ---- */
   .hero-section {
-    padding: 24px 0 36px !important;
-    gap: 24px !important;
+    grid-template-columns: 1fr !important;
+    padding: 20px 0 28px !important;
+    gap: 16px !important;
   }
   .hero-title {
-    font-size: clamp(2rem, 7.5vw, 2.7rem) !important;
+    font-size: clamp(1.8rem, 7vw, 2.5rem) !important;
     line-height: 1.12 !important;
-    margin: 14px 0 16px !important;
+    margin: 10px 0 12px !important;
+  }
+  .hero-text {
+    font-size: 0.95rem !important;
+  }
+  .hero-stats {
+    gap: 12px 20px !important;
+    margin-top: 20px !important;
+  }
+  .hero-stats strong {
+    font-size: 2rem !important;
   }
   .hero-visual {
-    padding: 10px 0 30px !important;
+    padding: 6px 0 20px !important;
     max-width: 100% !important;
     overflow: hidden !important;
   }
@@ -346,33 +373,96 @@ p{margin:0}
     translate: none !important;
   }
   .arch {
-    width: min(100%, 300px) !important;
-    padding: 30px 20px !important;
+    width: min(100%, 280px) !important;
+    padding: 24px 16px !important;
   }
   .arch h3 {
-    font-size: 1.6rem !important;
+    font-size: 1.4rem !important;
+  }
+
+  /* ---- Sections : réduction des espacements ---- */
+  .catalog-section,.trainers-section,.news-section,.events-section,.contact-section {
+    padding: 36px 0 4px !important;
+  }
+  .section-heading {
+    margin-bottom: 24px !important;
   }
   .section-title {
-    font-size: clamp(1.8rem, 7vw, 2.3rem) !important;
+    font-size: clamp(1.6rem, 6.5vw, 2.1rem) !important;
   }
+  .section-action-row {
+    margin-top: 20px !important;
+  }
+
+  /* ---- Grilles ---- */
+  .activity-grid,.workshop-grid,.trainer-grid,.news-grid {
+    gap: 18px !important;
+  }
+
+  /* ---- Activités & Ateliers : images compactes comme les formateurs ---- */
+  .arch-frame {
+    aspect-ratio: unset !important;
+    width: 140px !important;
+    height: 140px !important;
+    border-radius: 50% !important;
+    margin: 8px auto 16px !important;
+  }
+  .activity-cover {
+    border-radius: 50% !important;
+  }
+  .workshop-photo {
+    aspect-ratio: unset !important;
+    width: 140px !important;
+    height: 140px !important;
+    border-radius: 50% !important;
+    margin: 8px auto 16px !important;
+  }
+  .workshop-photo img {
+    border-radius: 50% !important;
+  }
+
+  /* ---- Formateurs : légère réduction ---- */
+  .trainer-photo {
+    width: 130px !important;
+    height: 130px !important;
+  }
+
+  /* ---- Événements ---- */
   .event-item {
-    padding: 12px 14px !important;
-    gap: 10px !important;
+    padding: 10px 10px !important;
+    gap: 8px !important;
   }
   .event-date {
-    width: 52px !important;
-    height: 52px !important;
+    width: 48px !important;
+    height: 48px !important;
   }
   .event-date strong {
-    font-size: 1.35rem !important;
+    font-size: 1.2rem !important;
   }
   .event-info h4 {
-    font-size: 1.05rem !important;
+    font-size: 1rem !important;
   }
+  .event-thumb {
+    display: none !important; /* caché sur très petit écran pour gagner de la place */
+  }
+  .event-cta {
+    padding: 7px 12px !important;
+    font-size: 0.82rem !important;
+  }
+
+  /* ---- Contact ---- */
   .contact-box {
-    padding: 28px 18px !important;
+    padding: 24px 14px !important;
   }
   .contact-title {
-    font-size: 1.8rem !important;
+    font-size: 1.6rem !important;
+  }
+
+  /* ---- Titres de cartes ---- */
+  .activity-body h4,.card-content h4 {
+    font-size: 1.3rem !important;
+  }
+  .activity-body p,.card-content p {
+    font-size: 0.88rem !important;
   }
 }
