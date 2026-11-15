@@ -489,8 +489,8 @@ export class AdminComponent implements OnInit, OnDestroy {
   private readonly members = inject(SiteMembersStore);
 
   isAuthenticated = false;
-  username = 'admin';
-  password = 'admin123';
+  username = '';
+  password = '';
   loginError = '';
   loggingIn = false;
 

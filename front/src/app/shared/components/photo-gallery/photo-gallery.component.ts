@@ -259,10 +259,20 @@ export class PhotoGalleryComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['photos']) {
-      this.active = 0;
-      this.broken.clear();
-      if (this.lightboxOpen && !this.photos.length) {
-        this.closeLightbox();
+      const prev = changes['photos'].previousValue;
+      const curr = changes['photos'].currentValue;
+      const isSame =
+        Array.isArray(prev) &&
+        Array.isArray(curr) &&
+        prev.length === curr.length &&
+        prev.every((url: string, idx: number) => url === curr[idx]);
+
+      if (!isSame) {
+        this.active = 0;
+        this.broken.clear();
+        if (this.lightboxOpen && !this.photos.length) {
+          this.closeLightbox();
+        }
       }
     }
   }
@@ -302,10 +312,18 @@ export class PhotoGalleryComponent implements OnChanges {
   }
 
   onTouchStart(e: TouchEvent): void {
+    const target = e.target as HTMLElement;
+    if (target?.closest('.gallery-nav-btn') || target?.closest('.zoom-btn') || target?.closest('.thumb-scroll-btn')) {
+      return;
+    }
     this.touchStartX = e.changedTouches[0].screenX;
   }
 
   onTouchEnd(e: TouchEvent): void {
+    const target = e.target as HTMLElement;
+    if (target?.closest('.gallery-nav-btn') || target?.closest('.zoom-btn') || target?.closest('.thumb-scroll-btn')) {
+      return;
+    }
     const diff = e.changedTouches[0].screenX - this.touchStartX;
     if (Math.abs(diff) > 40) {
       if (diff > 0) this.step(-1);

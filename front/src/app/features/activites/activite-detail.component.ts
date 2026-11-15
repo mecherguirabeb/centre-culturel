@@ -77,8 +77,18 @@ export class ActiviteDetailComponent implements OnInit {
     return this.store.sections().activities.find((item: any) => Number(item.id) === id);
   }
 
+  private cachedActivity: any = null;
+  private cachedPhotosList: string[] = [];
+
   get photos(): string[] {
-    return uniquePhotos(this.activity);
+    const item = this.activity;
+    if (!item) return [];
+    if (item === this.cachedActivity && this.cachedPhotosList.length) {
+      return this.cachedPhotosList;
+    }
+    this.cachedActivity = item;
+    this.cachedPhotosList = uniquePhotos(item);
+    return this.cachedPhotosList;
   }
 
   get currentImageIndex(): number {
