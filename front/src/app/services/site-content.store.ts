@@ -94,6 +94,9 @@ export class SiteContentStore {
     return this.mutate(() => this.http.patch(`${API_URL}/admin/content/${section}/${id}`, body));
   }
 
+  async resetAll() {
+    return this.mutate(() => this.http.post(`${API_URL}/admin/content/reset-all`, {}));
+  }
   async remove(section: ContentSection, id: number) {
     return this.mutate(() => this.http.delete(`${API_URL}/admin/content/${section}/${id}`));
   }

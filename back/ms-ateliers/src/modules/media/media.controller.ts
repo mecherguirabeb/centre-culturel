@@ -11,6 +11,8 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
+import { existsSync, createReadStream } from 'node:fs';
+import { join } from 'node:path';
 import { AdminRoleGuard } from '../content/admin-role.guard.js';
 import { MediaService } from './media.service.js';
 
@@ -33,10 +35,22 @@ export class MediaController {
 
   @Get(':key')
   async serve(@Param('key') key: string, @Res() res: Response) {
-    const { stream, contentType } = await this.media.open(key);
+    try {
+      const { stream, contentType } = await this.media.open(key);
 
-    res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-    stream.pipe(res);
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      stream.pipe(res);
+    } catch {
+      // Si l'image n'est pas trouvée (ex: anciennes photos de test), renvoyer le logo Dose d'Art
+      const fallback = join(process.cwd(), 'assets', 'dose-dart-logo.jpeg');
+      if (existsSync(fallback)) {
+        res.setHeader('Content-Type', 'image/jpeg');
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        createReadStream(fallback).pipe(res);
+      } else {
+        res.status(404).json({ message: 'Média introuvable' });
+      }
+    }
   }
 }

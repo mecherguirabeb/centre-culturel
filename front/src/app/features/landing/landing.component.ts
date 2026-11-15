@@ -14,18 +14,7 @@ import { API_URL } from '../../api-url';
 import { SiteContentStore } from '../../services/site-content.store';
 import { WorkshopSignupComponent } from '../../shared/components/signup/workshop-signup.component';
 
-const toAbsoluteMedia = (media: unknown): string => {
-  const path = String(media ?? '').trim();
-  if (!path || /^(?:https?:|data:|blob:)/i.test(path)) {
-    return path;
-  }
-
-  try {
-    return new URL(path, `${API_URL.replace(/\/+$/, '')}/`).toString();
-  } catch {
-    return path;
-  }
-};
+import { toAbsoluteMedia } from '../../media-url';
 
 @Component({
   selector: 'app-landing',
@@ -88,6 +77,13 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   private pointerFrame = 0;
   private reducedMotion = false;
 
+  onImgError(event: Event) {
+    const img = event.target as HTMLImageElement;
+    if (img && !img.dataset['fallback']) {
+      img.dataset['fallback'] = 'true';
+      img.src = 'assets/logo-dose-dart.jpeg';
+    }
+  }
   ngOnInit(): void {
     this.store.load('public');
   }

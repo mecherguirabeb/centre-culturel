@@ -76,6 +76,10 @@ export class AdminContentController {
     }
   }
 
+  @Post('reset-all')
+  resetAll() {
+    return this.siteContent.resetAll();
+  }
   @Post('workshops')
   createWorkshop(@Body() body: Omit<WorkshopRecord, 'id'>) {
     return this.siteContent.createWorkshop(body);

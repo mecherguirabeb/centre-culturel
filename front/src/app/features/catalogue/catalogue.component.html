@@ -27,7 +27,7 @@
 
     <div class="card-grid" *ngIf="filteredWorkshops.length; else noneWorkshops">
       <article class="mini-card" *ngFor="let workshop of filteredWorkshops">
-        <img [src]="workshop.image" [alt]="workshop.title" />
+        <img [src]="workshop.image" [alt]="workshop.title" (error)="onImgError($event)" />
         <div class="mini-card-body">
           <span class="tag">{{ workshop.category }}</span>
           <h3>{{ workshop.title }}</h3>
@@ -68,7 +68,7 @@
 
     <div class="card-grid" *ngIf="filteredTrainers.length; else noneTrainers">
       <article class="mini-card trainer" *ngFor="let trainer of filteredTrainers">
-        <img [src]="trainer.image" [alt]="trainer.name + ' ' + trainer.firstname" />
+        <img [src]="trainer.image" [alt]="trainer.name + ' ' + trainer.firstname" (error)="onImgError($event)" />
         <div class="mini-card-body">
           <span class="tag">{{ trainer.specialty }}</span>
           <h3>{{ trainer.name }} {{ trainer.firstname }}</h3>

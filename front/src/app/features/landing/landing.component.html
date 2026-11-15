@@ -99,7 +99,7 @@
     <div class="activity-grid">
       <article *ngFor="let activity of activityCards(); let i = index" class="activity-card reveal" [style.--d]="(i % 4) * 90 + 'ms'">
         <div class="arch-frame" *ngIf="activity.cover">
-          <img class="activity-cover" [src]="activity.cover" [alt]="activity.title" />
+          <img class="activity-cover" [src]="activity.cover" [alt]="activity.title" (error)="onImgError($event)" />
         </div>
         <div class="activity-body">
           <div class="card-badge">{{ activity.date || 'Activité' }}</div>
@@ -127,7 +127,7 @@
     <div class="workshop-grid">
       <article *ngFor="let workshop of workshops; let i = index" class="workshop-card reveal {{ workshop.color }}" [style.--d]="(i % 3) * 110 + 'ms'">
         <div class="workshop-photo" *ngIf="workshop.image">
-          <img [src]="workshop.image" [alt]="workshop.title" />
+          <img [src]="workshop.image" [alt]="workshop.title" (error)="onImgError($event)" />
         </div>
         <div class="card-content">
           <div class="card-badge">{{ workshop.category }}</div>
@@ -155,7 +155,7 @@
     <div class="trainer-grid">
       <article *ngFor="let trainer of trainers; let i = index" class="trainer-card reveal" [style.--d]="(i % 4) * 90 + 'ms'">
         <div class="trainer-photo" *ngIf="trainer.image">
-          <img [src]="trainer.image" [alt]="trainer.name + ' ' + trainer.firstname" />
+          <img [src]="trainer.image" [alt]="trainer.name + ' ' + trainer.firstname" (error)="onImgError($event)" />
         </div>
         <div class="trainer-body">
           <h4>{{ trainer.name }} {{ trainer.firstname }}</h4>
@@ -190,7 +190,7 @@
           <p *ngIf="event.meta">{{ event.meta }}</p>
         </div>
         <div class="event-thumb" *ngIf="event.cover">
-          <img [src]="event.cover" [alt]="event.title" />
+          <img [src]="event.cover" [alt]="event.title" (error)="onImgError($event)" />
         </div>
         <span class="event-cta">Voir détails <span class="event-arrow" aria-hidden="true">→</span></span>
       </a>

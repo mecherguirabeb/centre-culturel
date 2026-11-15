@@ -822,6 +822,22 @@ export class AdminComponent implements OnInit, OnDestroy {
     return labels[status] ?? status;
   }
 
+  cleanDatabase() {
+    this.confirmAction = {
+      title: 'Nettoyer toute la base de données',
+      message: 'Attention : cette action va supprimer toutes les données de test (ateliers, activités, événements, formateurs, inscriptions) pour repartir avec un site complètement propre. Cette action est irréversible.',
+      confirmText: 'Oui, tout nettoyer',
+      kind: 'danger',
+      action: async () => {
+        try {
+          await this.store.resetAll();
+          this.resetDraft();
+        } catch (error) {
+          console.error('Erreur lors du nettoyage:', error);
+        }
+      },
+    };
+  }
   logout() {
     this.auth.clearSession();
     this.errorMessage = '';

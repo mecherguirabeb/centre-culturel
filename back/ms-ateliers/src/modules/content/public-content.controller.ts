@@ -8,17 +8,20 @@ export class PublicContentController {
   @Get('site')
   getSite() {
     const data = this.siteContent.getPublic();
-    
+
     // Formater les URLs des images
     const formatUrls = (items: any[]) => {
-      return items.map(item => {
+      return items.map((item) => {
         const formatField = (val: string) => {
           if (!val) return val;
-          // Si c'est déjà une URL complète, ne pas modifier
-          if (val.startsWith('http') || val.startsWith('/media/')) return val;
+          // Nettoyer toute URL pointant vers localhost:3000
+          if (val.includes('localhost:3000')) {
+            val = val.replace(/^https?:\/\/localhost:3000/, '');
+          }
+          if (val.startsWith('http://') || val.startsWith('https://')) return val;
+          if (val.startsWith('/media/')) return val;
           // Si c'est une clé (UUID.ext), ajouter /media/
           if (/^[a-f0-9-]+\.(jpg|png|gif|webp)$/i.test(val)) return `/media/${val}`;
-          // Sinon, c'est du texte normal, ne pas modifier
           return val;
         };
         if (item.image) {
@@ -36,7 +39,7 @@ export class PublicContentController {
         return item;
       });
     };
-    
+
     return {
       workshops: formatUrls(data.workshops),
       activities: formatUrls(data.activities),

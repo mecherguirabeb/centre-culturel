@@ -119,6 +119,27 @@ export class SiteContentService {
     return this.updateItem('workshops', id, payload);
   }
 
+  async resetAll(): Promise<SiteContent> {
+    this.content = {
+      workshops: [],
+      activities: [],
+      events: [],
+      trainers: [],
+      news: [],
+      members: [],
+      workshopRegistrations: [],
+      eventRegistrations: [],
+      activityRegistrations: [],
+    };
+    this.writeJsonFile();
+    if (this.dataSource) {
+      await this.writeSections(
+        this.dataSource.getRepository(SiteContentSection),
+        Object.keys(this.content) as PersistedSectionKey[],
+      );
+    }
+    return this.content;
+  }
   deleteWorkshop(id: number) {
     return this.deleteItem('workshops', id);
   }

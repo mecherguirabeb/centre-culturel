@@ -9,8 +9,12 @@ const ABSOLUTE_MEDIA_PREFIX = `${API_URL}${MEDIA_PREFIX}`;
  */
 export function toAbsoluteMedia(value: any): any {
   return rewriteMedia(value, MEDIA_PREFIX, (path) => {
+    // Si l'URL contient localhost:3000, la nettoyer pour la router vers l'API de prod
+    if (path.includes('localhost:3000')) {
+      path = path.replace(/https?:\/\/localhost:3000/, '');
+    }
     // Si l'URL est déjà absolue (commence par http), la retourner telle quelle
-    if (path.startsWith('http')) {
+    if (path.startsWith('http://') || path.startsWith('https://')) {
       return path;
     }
     // S'assurer qu'il n'y a pas de double slash
@@ -26,25 +30,26 @@ export function toServerMedia(value: any): any {
 
 function rewriteMedia(value: any, match: string, swap: (path: string) => string): any {
   if (typeof value === 'string') {
-    // Ne transformer que les chemins qui ressemblent à des médias :
-    // - commence par /media/
-    // - ou est une clé UUID avec extension image
-    const isMediaPath = value.startsWith('/media/') || 
+    // Si la valeur contient localhost:3000, la remplacer par l'API URL en production
+    if (value.includes('localhost:3000')) {
+      value = value.replace(/https?:\/\/localhost:3000/, API_URL);
+    }
+
+    const isMediaPath =
+      value.startsWith('/media/') ||
+      value.startsWith(`${API_URL}/media/`) ||
       /^[a-f0-9-]+\.(jpg|png|gif|webp)$/i.test(value);
-    
+
     if (isMediaPath) {
-      // Si l'URL contient déjà l'URL de l'API, la nettoyer
       if (value.includes(API_URL)) {
         const path = value.replace(API_URL, '');
         return swap(path);
       }
-      // Si c'est déjà une URL absolue, la retourner telle quelle
       if (value.startsWith('http')) {
         return value;
       }
       return swap(value);
     }
-    // Pour toutes les autres chaînes, ne pas modifier
     return value;
   }
   if (Array.isArray(value)) {

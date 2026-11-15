@@ -16,6 +16,13 @@ type SectionKey = 'all' | 'ateliers' | 'activites' | 'formateurs' | 'evenements'
 export class CatalogueComponent implements OnInit {
   private readonly store = inject(SiteContentStore);
 
+  onImgError(event: Event) {
+    const img = event.target as HTMLImageElement;
+    if (img && !img.dataset['fallback']) {
+      img.dataset['fallback'] = 'true';
+      img.src = 'assets/logo-dose-dart.jpeg';
+    }
+  }
   search = '';
   selectedSection: SectionKey = 'all';
 
