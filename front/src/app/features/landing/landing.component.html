@@ -14,7 +14,6 @@
       <a href="#ateliers">Ateliers</a>
       <a href="#formateurs">Formateurs</a>
       <a href="#evenements">Événements</a>
-      
       <a href="#contact">Contact</a>
     </nav>
   </header>
@@ -28,7 +27,7 @@
             <span class="badge-new">{{ item.badge || 'NOUVEAU' }}</span>
             {{ item.title }}
           </span>
-          <span class="ticker-separator" *ngIf="i < tickerNews.length - 1">✦</span>
+          <span class="ticker-separator">✦</span>
         </ng-container>
       </div>
 
@@ -38,7 +37,7 @@
             <span class="badge-new">{{ item.badge || 'NOUVEAU' }}</span>
             {{ item.title }}
           </span>
-          <span class="ticker-separator" *ngIf="i < tickerNews.length - 1">✦</span>
+          <span class="ticker-separator">✦</span>
         </ng-container>
       </div>
     </div>
@@ -54,8 +53,8 @@
       <span class="eyebrow">Culture • Créativité • Équipe</span>
 
       <h1 class="hero-title" [attr.aria-label]="heroWords.join(' ')">
-        <span class="w" *ngFor="let word of heroWords; let i = index" aria-hidden="true">
-          <span class="w-in" [style.--i]="i">{{ word }}</span>
+        <span class="w" *ngFor="let word of heroWords; let i = index">
+          <span class="w-in" [style.--i]="i">{{ word }}</span><span class="w-sep">&nbsp;</span>
         </span>
       </h1>
 
@@ -65,15 +64,14 @@
       </p>
 
       <div class="hero-stats">
-        <div *ngFor="let stat of stats">
-          <strong class="count">{{ stat.value }}</strong>
-          <span>{{ stat.label }}</span>
+        <div *ngFor="let stat of stats" class="stat-card">
+          <strong class="stat-number">{{ stat.value }}</strong>
+          <span class="stat-label">{{ stat.label }}</span>
         </div>
       </div>
     </div>
 
-   
-
+    <div class="hero-visual">
       <div class="arch">
         <span class="mini-tag">Nouvelle saison</span>
         <h3>Les inscriptions sont ouvertes</h3>
@@ -87,7 +85,7 @@
         <span class="dot success"></span>
         <span>Places disponibles</span>
       </div>
-    
+    </div>
   </main>
 
   <!-- ===== Activités ===== -->
@@ -97,7 +95,7 @@
     </div>
 
     <div class="activity-grid">
-      <article *ngFor="let activity of activityCards(); let i = index" class="activity-card reveal" [style.--d]="(i % 4) * 90 + 'ms'">
+      <article *ngFor="let activity of activityCards(); let i = index" class="activity-card reveal">
         <div class="arch-frame" *ngIf="activity.cover">
           <img class="activity-cover" [src]="activity.cover" [alt]="activity.title" (error)="onImgError($event)" />
         </div>
@@ -125,7 +123,7 @@
     </div>
 
     <div class="workshop-grid">
-      <article *ngFor="let workshop of workshops(); let i = index" class="workshop-card reveal {{ workshop.color }}" [style.--d]="(i % 3) * 110 + 'ms'">
+      <article *ngFor="let workshop of workshops(); let i = index" class="workshop-card reveal {{ workshop.color }}">
         <div class="workshop-photo" *ngIf="workshop.image">
           <img [src]="workshop.image" [alt]="workshop.title" (error)="onImgError($event)" />
         </div>
@@ -153,7 +151,7 @@
     </div>
 
     <div class="trainer-grid">
-      <article *ngFor="let trainer of trainers(); let i = index" class="trainer-card reveal" [style.--d]="(i % 4) * 90 + 'ms'">
+      <article *ngFor="let trainer of trainers(); let i = index" class="trainer-card reveal">
         <div class="trainer-photo" *ngIf="trainer.image">
           <img [src]="trainer.image" [alt]="trainer.name + ' ' + trainer.firstname" (error)="onImgError($event)" />
         </div>
@@ -178,7 +176,7 @@
     </div>
 
     <div class="event-list">
-      <a *ngFor="let event of eventCards(); let i = index" class="event-item reveal" [routerLink]="['/evenements', event.id]" [style.--d]="(i % 3) * 90 + 'ms'" [attr.aria-label]="'Voir les détails de ' + event.title">
+      <a *ngFor="let event of eventCards(); let i = index" class="event-item reveal" [routerLink]="['/evenements', event.id]" [attr.aria-label]="'Voir les détails de ' + event.title">
         <div class="event-date">
           <div>
             <strong>{{ event.day }}</strong>
@@ -199,8 +197,6 @@
       <a [routerLink]="['/evenements']" class="see-more-link">Voir plus +</a>
     </div>
   </section>
-
-
 
   <!-- ===== Contact ===== -->
   <section id="contact" class="contact-section">

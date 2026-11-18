@@ -13,8 +13,8 @@ import { RouterLink } from '@angular/router';
 import { API_URL } from '../../api-url';
 import { SiteContentStore } from '../../services/site-content.store';
 import { WorkshopSignupComponent } from '../../shared/components/signup/workshop-signup.component';
-
 import { toAbsoluteMedia } from '../../media-url';
+import { statsData } from '../../shared/data/mock-data';
 
 @Component({
   selector: 'app-landing',
@@ -30,9 +30,9 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   title = 'Dose d’art';
   subtitle = 'Espace culturel et créatif';
-  stats: Array<{ value: string; label: string }> = [];
+  stats: Array<{ value: string; label: string }> = [...statsData];
 
-  /** Mots du titre du hero : chacun apparaît l’un après l’autre. */
+  /** Mots du titre du hero : séparation nette et typographie artistique */
   readonly heroWords = ['Des', 'ateliers', 'inspirants', 'pour', 'apprendre,', 'créer', 'et', 's’épanouir.'];
 
   readonly workshops = computed(() =>
@@ -67,14 +67,15 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   showSignupModal = false;
 
   /* ------------------------------------------------------------------ */
-  /*  Animations                                                          */
+  /*  Gestion du défilement & Animations sans latence                    */
   /* ------------------------------------------------------------------ */
 
   private intersectionObserver?: IntersectionObserver;
   private mutationObserver?: MutationObserver;
   private scrollFrame = 0;
   private pointerFrame = 0;
-  private reducedMotion = false;
+  private progressBarEl?: HTMLElement | null;
+  private scrollListenerAttached = false;
 
   onImgError(event: Event) {
     const img = event.target as HTMLImageElement;
@@ -83,6 +84,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
       img.src = 'assets/logo-dose-dart.jpeg';
     }
   }
+
   ngOnInit(): void {
     this.store.load('public');
   }
@@ -92,16 +94,25 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.progressBarEl = this.host.nativeElement.querySelector('.scroll-progress');
     this.setupReveal();
 
-    // Les écouteurs tournent hors d’Angular : pas de détection de changements à chaque pixel.
+    // Exécution hors d'Angular pour libérer la boucle de détection
     this.zone.runOutsideAngular(() => {
-      window.addEventListener('scroll', this.onScroll, { passive: true });
-      this.onScroll();
+      // Si le navigateur ne gère pas nativement animation-timeline: scroll()
+      const supportsCssScroll =
+        typeof CSS !== 'undefined' &&
+        CSS.supports &&
+        CSS.supports('animation-timeline', 'scroll()');
 
-      const finePointer = window.matchMedia('(pointer: fine)').matches;
-      if (finePointer && !this.reducedMotion) {
+      if (!supportsCssScroll) {
+        window.addEventListener('scroll', this.onScroll, { passive: true });
+        this.scrollListenerAttached = true;
+        this.onScroll();
+      }
+
+      const isDesktop = window.matchMedia('(pointer: fine) and (min-width: 901px)').matches;
+      if (isDesktop) {
         window.addEventListener('pointermove', this.onPointerMove, { passive: true });
       }
     });
@@ -112,86 +123,55 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mutationObserver?.disconnect();
 
     if (typeof window !== 'undefined') {
-      window.removeEventListener('scroll', this.onScroll);
+      if (this.scrollListenerAttached) {
+        window.removeEventListener('scroll', this.onScroll);
+      }
       window.removeEventListener('pointermove', this.onPointerMove);
       cancelAnimationFrame(this.scrollFrame);
       cancelAnimationFrame(this.pointerFrame);
     }
   }
 
-  /** Révèle les blocs `.reveal` à l’entrée dans l’écran et lance les compteurs `.count`. */
+  /** Révélation douce et légère : immédiate sur mobile pour éviter tout lag au scroll */
   private setupReveal(): void {
     const root = this.host.nativeElement;
+    const isMobile = window.innerWidth <= 900;
 
-    if (this.reducedMotion || typeof IntersectionObserver === 'undefined') {
+    // Sur mobile, tout le contenu est rendu directement visible : aucun freeze au scroll !
+    if (isMobile || typeof IntersectionObserver === 'undefined') {
       root.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
       return;
     }
 
+    // Sur desktop grand écran, simple fade progressif sans saut de position
     this.intersectionObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting) {
-            continue;
-          }
-
-          const el = entry.target as HTMLElement;
-          this.intersectionObserver?.unobserve(el);
-
-          if (el.classList.contains('count')) {
-            this.animateCount(el);
-          } else {
+          if (entry.isIntersecting) {
+            const el = entry.target as HTMLElement;
             el.classList.add('in');
+            this.intersectionObserver?.unobserve(el);
           }
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+      { threshold: 0.05, rootMargin: '0px 0px 50px 0px' },
     );
 
     const scan = () => {
-      root.querySelectorAll<HTMLElement>('.reveal:not([data-seen]), .count:not([data-seen])').forEach((el) => {
+      root.querySelectorAll<HTMLElement>('.reveal:not([data-seen])').forEach((el) => {
         el.setAttribute('data-seen', '');
         this.intersectionObserver?.observe(el);
       });
     };
 
     scan();
-
-    // Les listes arrivent après le chargement des données : on observe aussi les nouveaux éléments.
     this.mutationObserver = new MutationObserver(scan);
     this.mutationObserver.observe(root, { childList: true, subtree: true });
   }
 
-  /** Fait défiler un nombre de 0 jusqu’à sa valeur, en gardant préfixe et suffixe (ex. « 120+ »). */
-  private animateCount(el: HTMLElement): void {
-    const raw = (el.textContent ?? '').trim();
-    const match = raw.match(/^(\D*)(\d+)(\D*)$/);
-
-    if (!match) {
-      return;
-    }
-
-    const [, prefix, digits, suffix] = match;
-    const target = Number(digits);
-    const duration = 1400;
-    const start = performance.now();
-
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = `${prefix}${Math.round(target * eased)}${suffix}`;
-
-      if (progress < 1) {
-        requestAnimationFrame(tick);
-      }
-    };
-
-    requestAnimationFrame(tick);
-  }
-
-  /** Met à jour la barre de progression en haut de page. */
+  /** Mise à jour directe de la barre de progression en cas de navigateur sans CSS scroll-timeline */
   private readonly onScroll = (): void => {
-    if (this.scrollFrame) {
+    if (this.scrollFrame || !this.progressBarEl) {
       return;
     }
 
@@ -199,11 +179,13 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
       this.scrollFrame = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      this.host.nativeElement.style.setProperty('--progress', String(progress));
+      if (this.progressBarEl) {
+        this.progressBarEl.style.transform = `scaleX(${progress})`;
+      }
     });
   };
 
-  /** Décale légèrement l’étoile et l’arche selon la position de la souris (effet de profondeur). */
+  /** Parallaxe légère réservée au bureau avec souris fine */
   private readonly onPointerMove = (event: PointerEvent): void => {
     if (this.pointerFrame) {
       return;
@@ -223,7 +205,6 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   /*  Données                                                             */
   /* ------------------------------------------------------------------ */
 
-  /** Cartes d’activités : une photo de galerie sert de couverture, comme pour les ateliers. */
   readonly activityCards = computed(() =>
     this.sortUpcoming(this.store.sections().activities).map((activity: any) => ({
       ...activity,
@@ -236,19 +217,19 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly eventCards = computed(() => {
     const rawEvents = this.store.sections().events;
     const newsAsEvents = this.store.sections().news.map((news: any) => ({
-        id: news.id,
-        title: news.title,
-        description: news.summary || news.description || '',
-        date: news.date || '',
-        time: news.time || '',
-        location: news.location || 'Dose d’art',
-        type: 'Nouveauté',
-        cover: toAbsoluteMedia(news.cover || news.image || news.gallery?.[0] || ''),
-        gallery: Array.isArray(news.gallery)
-          ? news.gallery.map((img: string) => toAbsoluteMedia(img))
-          : (news.cover || news.image ? [toAbsoluteMedia(news.cover || news.image)] : []),
-        isNews: true,
-      }));
+      id: news.id,
+      title: news.title,
+      description: news.summary || news.description || '',
+      date: news.date || '',
+      time: news.time || '',
+      location: news.location || 'Dose d’art',
+      type: 'Nouveauté',
+      cover: toAbsoluteMedia(news.cover || news.image || news.gallery?.[0] || ''),
+      gallery: Array.isArray(news.gallery)
+        ? news.gallery.map((img: string) => toAbsoluteMedia(img))
+        : (news.cover || news.image ? [toAbsoluteMedia(news.cover || news.image)] : []),
+      isNews: true,
+    }));
 
     const all = [...rawEvents, ...newsAsEvents];
 
@@ -262,7 +243,6 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     }));
   });
 
-  /** Les nouveautés n’ont pas d’image : cartes texte, de la plus récente à la plus ancienne. */
   readonly newsCards = computed(() =>
     [...this.store.sections().news].sort((a: any, b: any) => this.timeOf(b?.date) - this.timeOf(a?.date)).map((news: any) => ({
       ...news,
@@ -287,7 +267,6 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   /*  Utilitaires de dates                                                */
   /* ------------------------------------------------------------------ */
 
-  /** Garde les rendez-vous à venir et les éléments sans date lisible, triés du plus proche au plus lointain. */
   private sortUpcoming<T extends { date?: string }>(items: T[]): T[] {
     const now = Date.now();
     return items

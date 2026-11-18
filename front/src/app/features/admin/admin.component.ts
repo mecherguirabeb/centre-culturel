@@ -263,8 +263,7 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
                     <option *ngFor="let trainer of siteData.trainers" [ngValue]="trainerDisplayName(trainer)">{{ trainerDisplayName(trainer) }}</option>
                   </select>
                 </label>
-                <label><span>Participants</span><input type="number" [(ngModel)]="draft['participants']" name="participants" /></label>
-                <label><span>Capacité</span><input type="number" [(ngModel)]="draft['capacity']" name="capacity" /></label>
+                                <label><span>Capacité</span><input type="number" [(ngModel)]="draft['capacity']" name="capacity" /></label>
                 <label class="full-width"><span>Lieu</span><input type="text" [(ngModel)]="draft['location']" name="location" /></label>
                 <label class="full-width"><span>Description</span><textarea [(ngModel)]="draft['description']" name="description" rows="3"></textarea></label>
 

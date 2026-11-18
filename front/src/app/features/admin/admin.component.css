@@ -541,3 +541,125 @@ input[type='file']::file-selector-button:hover { background: var(--ink); }
   .chip-select,
   .chip-search { min-width: 100%; }
 }
+
+/* ---------- Optimisation Responsive iPhone & Android ---------- */
+@media (max-width: 600px) {
+  /* Évite l'auto-zoom intrusif d'iOS Safari sur les champs */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
+  button, input, select, textarea {
+    touch-action: manipulation;
+  }
+
+  .admin-shell {
+    grid-template-columns: 1fr;
+    width: 100%;
+    overflow-x: clip;
+    min-height: 100dvh;
+  }
+
+  .admin-sidebar {
+    position: relative;
+    padding: 16px 12px;
+  }
+
+  .brand-box {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .admin-nav {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .admin-nav button {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+  }
+
+  .logout-btn {
+    margin-top: 16px;
+  }
+
+  .admin-main {
+    padding: 16px 12px;
+  }
+
+  .admin-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .item-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .item-thumb {
+    width: 80px;
+    height: 80px;
+  }
+
+  .item-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .item-actions button {
+    flex: 1 1 45%;
+    min-width: 100px;
+  }
+
+  .member-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .chip-row {
+    justify-content: center;
+  }
+
+  .chip {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.8rem;
+  }
+
+  .confirm-modal {
+    padding: 20px 16px;
+  }
+
+  .confirm-actions {
+    flex-direction: column;
+  }
+
+  .confirm-actions button {
+    width: 100%;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}

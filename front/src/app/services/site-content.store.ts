@@ -4,6 +4,13 @@ import { firstValueFrom, type Observable } from 'rxjs';
 import { API_URL } from '../api-url';
 import { toAbsoluteMedia, toServerMedia } from '../media-url';
 import { AuthService } from './auth.service';
+import {
+  activitiesData,
+  eventData,
+  newsData,
+  trainerData,
+  workshopData,
+} from '../shared/data/mock-data';
 
 export type ContentSection = 'workshops' | 'activities' | 'events' | 'trainers' | 'news' | 'members';
 
@@ -27,6 +34,76 @@ const emptySections = (): SectionData => ({
   members: [],
 });
 
+const defaultSections = (): SectionData => ({
+  workshops: [...workshopData],
+  activities: [...activitiesData],
+  events: [...eventData],
+  trainers: [...trainerData],
+  news: [...newsData],
+  members: [],
+});
+
+const defaultTicker = (): any[] => [
+  {
+    badge: 'NOUVEAU',
+    title: 'Nouveau parcours créatif pour les enfants',
+    summary: 'Une expérience plus immersive autour de la peinture.',
+    featuredInTicker: true,
+  },
+  {
+    badge: 'OUVERTURE',
+    title: 'Ouverture d’un atelier musical le samedi',
+    summary: 'Un créneau supplémentaire pour découvrir la musique en famille.',
+    featuredInTicker: true,
+  },
+  {
+    badge: 'SAISON 2026',
+    title: 'Les inscriptions pour l’automne sont ouvertes',
+    summary: 'Plusieurs ateliers disponibles selon les tranches d’âge.',
+    featuredInTicker: true,
+  },
+];
+
+const CACHE_KEY = 'dose_site_content_cache_v2';
+const TICKER_KEY = 'dose_site_ticker_cache_v2';
+
+function getStoredSections(): SectionData {
+  if (typeof window === 'undefined') return defaultSections();
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        const hasContent = CONTENT_SECTIONS.some(
+          (sec) => Array.isArray(parsed[sec]) && parsed[sec].length > 0,
+        );
+        if (hasContent) {
+          return parsed;
+        }
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return defaultSections();
+}
+
+function getStoredTicker(): any[] {
+  if (typeof window === 'undefined') return defaultTicker();
+  try {
+    const raw = localStorage.getItem(TICKER_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return defaultTicker();
+}
+
 @Injectable({ providedIn: 'root' })
 export class SiteContentStore {
   private readonly http = inject(HttpClient);
@@ -38,8 +115,8 @@ export class SiteContentStore {
   private readonly channel: BroadcastChannel | null =
     typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dose-content-sync') : null;
 
-  private readonly sectionsState = signal<SectionData>(emptySections());
-  private readonly tickerState = signal<any[]>([]);
+  private readonly sectionsState = signal<SectionData>(getStoredSections());
+  private readonly tickerState = signal<any[]>(getStoredTicker());
   private readonly loadingState = signal(false);
   private readonly savingState = signal(false);
   private readonly errorState = signal('');
@@ -145,8 +222,23 @@ export class SiteContentStore {
     const url = this.mode === 'admin' ? `${API_URL}/admin/content` : `${API_URL}/public/site`;
     try {
       const data = await firstValueFrom<any>(this.http.get<any>(url, { params: { t: Date.now() } }));
-      this.sectionsState.set(this.normalize(data));
-      this.tickerState.set(this.buildTicker(data));
+      const normalized = this.normalize(data);
+      const ticker = this.buildTicker(data);
+
+      const hasContent = CONTENT_SECTIONS.some((sec) => normalized[sec]?.length > 0);
+      if (hasContent || this.mode === 'admin') {
+        this.sectionsState.set(normalized);
+        this.tickerState.set(ticker);
+
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify(normalized));
+            localStorage.setItem(TICKER_KEY, JSON.stringify(ticker));
+          } catch {
+            // ignore quota errors
+          }
+        }
+      }
     } catch (error) {
       this.errorState.set(this.describeError(error));
       if (this.mode === 'admin' && error instanceof HttpErrorResponse && error.status === 401) {
