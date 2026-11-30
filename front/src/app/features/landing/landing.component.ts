@@ -268,13 +268,19 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   /* ------------------------------------------------------------------ */
 
   private sortUpcoming<T extends { date?: string }>(items: T[]): T[] {
+    if (!items || items.length === 0) return [];
     const now = Date.now();
-    return items
+    const upcoming = items
       .filter((item) => {
         const time = this.toDate(String(item?.date ?? '')).getTime();
         return Number.isNaN(time) || time >= now;
       })
       .sort((a, b) => this.rank(a) - this.rank(b));
+
+    if (upcoming.length === 0) {
+      return [...items].sort((a, b) => this.rank(b) - this.rank(a));
+    }
+    return upcoming;
   }
 
   private rank(item: { date?: string }): number {
@@ -302,15 +308,24 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private toDate(dateText: string) {
-    const text = dateText.trim();
-    const numericMatch = text.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+    if (!dateText) return new Date(NaN);
+    const text = String(dateText).trim();
 
+    // Format YYYY-MM-DD
+    const isoMatch = text.match(/^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})$/);
+    if (isoMatch) {
+      const [, year, month, day] = isoMatch;
+      return new Date(Number(year), Number(month) - 1, Number(day));
+    }
+
+    // Format DD/MM/YYYY ou DD-MM-YYYY
+    const numericMatch = text.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
     if (numericMatch) {
       const [, day, month, year] = numericMatch;
       return new Date(Number(year), Number(month) - 1, Number(day));
     }
 
-    const frMatch = text.match(/(?:Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)\s+(\d{1,2})\s+(janvier|fevrier|mars|avril|mai|juin|juillet|aout|août|septembre|octobre|novembre|decembre)\s*(\d{4})?/i);
+    const frMatch = text.match(/(?:Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)?\s*(\d{1,2})\s+(janvier|fevrier|février|mars|avril|mai|juin|juillet|aout|août|septembre|octobre|novembre|decembre|décembre)\s*(\d{4})?/i);
 
     if (frMatch) {
       const [, day, monthName, yearText] = frMatch;
@@ -318,6 +333,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
       const monthMap: Record<string, number> = {
         janvier: 0,
         fevrier: 1,
+        février: 1,
         mars: 2,
         avril: 3,
         mai: 4,
@@ -331,7 +347,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
         decembre: 11,
         décembre: 11,
       };
-      return new Date(year, monthMap[monthName.toLowerCase()], Number(day));
+      return new Date(year, monthMap[monthName.toLowerCase()] ?? 0, Number(day));
     }
 
     const parsed = Date.parse(text);

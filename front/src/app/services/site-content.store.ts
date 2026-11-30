@@ -34,38 +34,36 @@ const emptySections = (): SectionData => ({
   members: [],
 });
 
-const defaultSections = (): SectionData => ({
-  workshops: [...workshopData],
-  activities: [...activitiesData],
-  events: [...eventData],
-  trainers: [...trainerData],
-  news: [...newsData],
-  members: [],
-});
+const defaultSections = (): SectionData => {
+  const transform = (item: any) => ({
+    ...item,
+    image: item.image ? toAbsoluteMedia(item.image) : item.image,
+    cover: item.cover ? toAbsoluteMedia(item.cover) : item.cover,
+    backgroundImage: item.backgroundImage ? toAbsoluteMedia(item.backgroundImage) : item.backgroundImage,
+    gallery: Array.isArray(item.gallery) ? item.gallery.map((g: string) => toAbsoluteMedia(g)) : item.gallery,
+  });
+
+  return {
+    workshops: workshopData.map(transform),
+    activities: activitiesData.map(transform),
+    events: eventData.map(transform),
+    trainers: trainerData.map(transform),
+    news: newsData.map(transform),
+    members: [],
+  };
+};
 
 const defaultTicker = (): any[] => [
   {
     badge: 'NOUVEAU',
-    title: 'Nouveau parcours créatif pour les enfants',
-    summary: 'Une expérience plus immersive autour de la peinture.',
-    featuredInTicker: true,
-  },
-  {
-    badge: 'OUVERTURE',
-    title: 'Ouverture d’un atelier musical le samedi',
-    summary: 'Un créneau supplémentaire pour découvrir la musique en famille.',
-    featuredInTicker: true,
-  },
-  {
-    badge: 'SAISON 2026',
-    title: 'Les inscriptions pour l’automne sont ouvertes',
-    summary: 'Plusieurs ateliers disponibles selon les tranches d’âge.',
+    title: 'hi',
+    summary: 'hi',
     featuredInTicker: true,
   },
 ];
 
-const CACHE_KEY = 'dose_site_content_cache_v2';
-const TICKER_KEY = 'dose_site_ticker_cache_v2';
+const CACHE_KEY = 'dose_site_content_cache_v3';
+const TICKER_KEY = 'dose_site_ticker_cache_v3';
 
 function getStoredSections(): SectionData {
   if (typeof window === 'undefined') return defaultSections();
