@@ -873,7 +873,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   cleanDatabase() {
     this.confirmAction = {
       title: 'Nettoyer toute la base de données',
-      message: 'Attention : cette action va supprimer toutes les données de test (ateliers, activités, événements, formateurs, actualités) pour repartir avec un site complètement propre. Cette action est irréversible.',
+      message: 'Attention : cette action va supprimer toutes les données (ateliers, activités, événements, formateurs, actualités, inscriptions et toutes les statistiques) pour repartir avec un site complètement propre. Cette action est irréversible.',
       confirmText: 'Oui, tout nettoyer',
       kind: 'danger',
       action: async () => {
@@ -892,8 +892,15 @@ export class AdminComponent implements OnInit, OnDestroy {
               }
             }
           }
+          for (const member of [...this.members.members()]) {
+            try {
+              await this.members.remove(member);
+            } catch {}
+          }
           await this.store.reload();
         }
+        this.members.clear();
+        this.cancelMemberEdit();
         this.resetDraft();
         this.syncView();
       },

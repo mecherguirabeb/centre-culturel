@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Chart, registerables } from 'chart.js';
 import { SiteContentStore } from '../../../services/site-content.store';
@@ -104,6 +104,16 @@ export class StatsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private charts: Chart<any>[] = [];
   private viewReady = false;
+
+  constructor() {
+    effect(() => {
+      this.members.members();
+      this.siteContent.sections();
+      if (this.viewReady) {
+        this.renderCharts();
+      }
+    });
+  }
 
   totalMembers = computed(() => this.members.members().length);
   girls = computed(() => this.members.members().filter((member) => isGirl(member.gender)).length);

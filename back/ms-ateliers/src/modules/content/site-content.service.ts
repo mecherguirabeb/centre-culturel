@@ -3,7 +3,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ActivityRegistration } from '../../entities/activity-registration.entity.js';
+import { EventRegistration } from '../../entities/event-registration.entity.js';
 import { SiteContentSection } from '../../entities/site-content-section.entity.js';
+import { WorkshopRegistration } from '../../entities/workshop-registration.entity.js';
 import { DEFAULT_SITE_CONTENT } from './site-content.defaults.js';
 import type {
   ActivityRecord,
@@ -145,10 +148,15 @@ export class SiteContentService {
     };
     this.writeJsonFile();
     if (this.dataSource) {
-      await this.writeSections(
-        this.dataSource.getRepository(SiteContentSection),
-        Object.keys(this.content) as PersistedSectionKey[],
-      );
+      await Promise.all([
+        this.writeSections(
+          this.dataSource.getRepository(SiteContentSection),
+          Object.keys(this.content) as PersistedSectionKey[],
+        ),
+        this.dataSource.getRepository(WorkshopRegistration).createQueryBuilder().delete().execute(),
+        this.dataSource.getRepository(EventRegistration).createQueryBuilder().delete().execute(),
+        this.dataSource.getRepository(ActivityRegistration).createQueryBuilder().delete().execute(),
+      ]);
     }
     return this.content;
   }
