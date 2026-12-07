@@ -168,7 +168,7 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
             <p class="eyebrow">Espace administrateur</p>
             <h1>{{ sectionLabel }}</h1>
           </div>
-          <button type="button" class="danger-btn" (click)="cleanDatabase()" style="padding: 10px 18px; font-weight: 700; cursor: pointer;">🗑️ Vider toute la base de données</button>
+          <button type="button" class="icon-btn icon-btn--danger icon-btn--lg" (click)="cleanDatabase()" title="Vider toute la base de données" aria-label="Vider toute la base de données"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>
         </header>
 
         <div *ngIf="alertText" class="alert-box">{{ alertText }}</div>
@@ -348,8 +348,8 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
                   <span>{{ getItemSubtitle(item, selectedSection) }}</span>
                 </div>
                 <div class="item-actions">
-                  <button type="button" class="soft-btn" (click)="startEdit(selectedSection, item)">Modifier</button>
-                  <button type="button" class="danger-btn" (click)="deleteCurrentItem(item.id)">Supprimer</button>
+                  <button type="button" class="icon-btn icon-btn--edit" (click)="startEdit(selectedSection, item)" title="Modifier" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button>
+                  <button type="button" class="icon-btn icon-btn--danger" (click)="deleteCurrentItem(item.id)" title="Supprimer" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>
                 </div>
               </article>
             </div>
@@ -466,8 +466,8 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
                       </div>
                       <div class="item-actions">
                         <span class="status-badge" [attr.data-status]="member.status">{{ memberStatusLabel(member.status) }}</span>
-                        <button type="button" class="soft-btn" (click)="startEditMember(member)">Modifier</button>
-                        <button type="button" class="danger-btn" (click)="deleteMember(member)">Supprimer</button>
+                        <button type="button" class="icon-btn icon-btn--edit" (click)="startEditMember(member)" title="Modifier" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button>
+                        <button type="button" class="icon-btn icon-btn--danger" (click)="deleteMember(member)" title="Supprimer" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>
                       </div>
                     </article>
                   </div>

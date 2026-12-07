@@ -12,7 +12,7 @@ import { RegistrationConflictError, RegistrationService } from '../../../service
       <div class="signup-modal signup-modal--event" role="dialog" aria-modal="true" aria-label="Participation à un événement" (click)="$event.stopPropagation()">
         <button class="signup-close" type="button" aria-label="Fermer" (click)="closed.emit()">×</button>
 
-        <div class="signup-head">
+        <div class="signup-head" *ngIf="!submitted">
           <span class="modal-tag">Participation événement</span>
           <h3>{{ event?.title }}</h3>
           <p>Réservez vos places pour ce rendez-vous. Aucune adresse n’est demandée pour un événement.</p>
@@ -86,8 +86,12 @@ import { RegistrationConflictError, RegistrationService } from '../../../service
           <span class="success-mark" aria-hidden="true">✓</span>
           <h4>Places réservées</h4>
           <p>{{ form.placeCount }} place{{ form.placeCount > 1 ? 's' : '' }} pour <strong>{{ event?.title }}</strong>. À très bientôt !</p>
-          <a class="pdf-link" *ngIf="pdfUrl" [href]="pdfUrl" target="_blank" rel="noopener">Télécharger la confirmation PDF</a>
-          <button class="primary-btn gold" type="button" (click)="closed.emit()">Fermer</button>
+          <div class="success-actions">
+            <button class="pdf-link" type="button" *ngIf="pdfUrl" (click)="downloadPdf()" [disabled]="downloadingPdf">
+              {{ downloadingPdf ? 'Téléchargement…' : 'Télécharger le PDF' }}
+            </button>
+            <button class="ghost-btn" type="button" (click)="closed.emit()">Retour au site</button>
+          </div>
         </div>
       </div>
     </div>
@@ -102,6 +106,7 @@ export class EventSignupComponent {
   form = { lastName: '', firstName: '', phone: '', age: null as number | null, gender: '', placeCount: 1, parentName: '' };
   submitting = false;
   submitted = false;
+  downloadingPdf = false;
   alertMessage = '';
   alertType: 'success' | 'error' = 'success';
   pdfUrl: string | null = null;
@@ -130,6 +135,28 @@ export class EventSignupComponent {
     this.form.placeCount = Math.min(this.maxPlaces, Math.max(1, Number(this.form.placeCount || 1) + delta));
   }
 
+  async downloadPdf(): Promise<void> {
+    if (!this.pdfUrl || typeof window === 'undefined' || this.downloadingPdf) return;
+    this.downloadingPdf = true;
+    try {
+      const response = await fetch(this.pdfUrl);
+      if (!response.ok) throw new Error('PDF fetch failed');
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `participation-evenement-${this.event?.id ?? 'confirmation'}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+    } catch {
+      window.open(this.pdfUrl, '_blank', 'noopener');
+    } finally {
+      this.downloadingPdf = false;
+    }
+  }
+
   async submit(): Promise<void> {
     if (!this.event || this.submitting) return;
 
@@ -147,7 +174,7 @@ export class EventSignupComponent {
         parentName: this.needsParent ? this.form.parentName : '',
       });
       this.pdfUrl = result.pdfUrl;
-      this.submitted = true; if (result.pdfUrl && typeof window !== 'undefined') { window.open(result.pdfUrl, '_blank'); }
+      this.submitted = true;
     } catch (error) {
       this.alertType = 'error';
       this.alertMessage =

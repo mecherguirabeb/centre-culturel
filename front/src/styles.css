@@ -551,20 +551,34 @@ p { margin: 0; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 24px;
+  padding: 13px 26px;
+  border: none;
   background: var(--teal-deep);
   color: #fff !important;
-  font-weight: 700;
+  font-weight: 800;
+  font-size: 0.98rem;
   text-decoration: none !important;
   border-radius: 999px;
   box-shadow: 0 6px 18px rgba(31, 94, 90, 0.3);
   transition: transform 0.2s, background 0.2s;
-  margin: 10px 0 16px;
+  margin: 0;
   cursor: pointer;
 }
-.pdf-link:hover {
+.pdf-link:hover:not(:disabled) {
   background: var(--teal);
   transform: translateY(-2px);
+}
+.pdf-link:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
 }
 
 /* ---------- Animations ---------- */
@@ -655,9 +669,13 @@ button, a {
   .signup-actions {
     flex-direction: column-reverse;
   }
-  .signup-actions button {
+  .signup-actions button,
+  .success-actions button {
     width: 100% !important;
     min-height: 44px;
+  }
+  .success-actions {
+    flex-direction: column;
   }
   .detail-page, .catalog-page {
     padding: calc(18px + env(safe-area-inset-top, 0px)) 12px 60px !important;
