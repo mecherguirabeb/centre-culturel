@@ -4,13 +4,6 @@ import { firstValueFrom, type Observable } from 'rxjs';
 import { API_URL } from '../api-url';
 import { toAbsoluteMedia, toServerMedia } from '../media-url';
 import { AuthService } from './auth.service';
-import {
-  activitiesData,
-  eventData,
-  newsData,
-  trainerData,
-  workshopData,
-} from '../shared/data/mock-data';
 
 export type ContentSection = 'workshops' | 'activities' | 'events' | 'trainers' | 'news' | 'members';
 
@@ -34,72 +27,56 @@ const emptySections = (): SectionData => ({
   members: [],
 });
 
-const defaultSections = (): SectionData => {
-  const transform = (item: any) => ({
-    ...item,
-    image: item.image ? toAbsoluteMedia(item.image) : item.image,
-    cover: item.cover ? toAbsoluteMedia(item.cover) : item.cover,
-    backgroundImage: item.backgroundImage ? toAbsoluteMedia(item.backgroundImage) : item.backgroundImage,
-    gallery: Array.isArray(item.gallery) ? item.gallery.map((g: string) => toAbsoluteMedia(g)) : item.gallery,
-  });
-
-  return {
-    workshops: workshopData.map(transform),
-    activities: activitiesData.map(transform),
-    events: eventData.map(transform),
-    trainers: trainerData.map(transform),
-    news: newsData.map(transform),
-    members: [],
-  };
-};
-
-const defaultTicker = (): any[] => [
-  {
-    badge: 'NOUVEAU',
-    title: 'hi',
-    summary: 'hi',
-    featuredInTicker: true,
-  },
+const CACHE_KEY = 'dose_site_content_cache_v4';
+const TICKER_KEY = 'dose_site_ticker_cache_v4';
+const LEGACY_CACHE_KEYS = [
+  'dose_site_content_cache_v2',
+  'dose_site_ticker_cache_v2',
+  'dose_site_content_cache_v3',
+  'dose_site_ticker_cache_v3',
 ];
 
-const CACHE_KEY = 'dose_site_content_cache_v3';
-const TICKER_KEY = 'dose_site_ticker_cache_v3';
-
 function getStoredSections(): SectionData {
-  if (typeof window === 'undefined') return defaultSections();
+  if (typeof window === 'undefined') return emptySections();
+  for (const oldKey of LEGACY_CACHE_KEYS) {
+    try {
+      localStorage.removeItem(oldKey);
+    } catch {
+      // ignore
+    }
+  }
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
-        const hasContent = CONTENT_SECTIONS.some(
-          (sec) => Array.isArray(parsed[sec]) && parsed[sec].length > 0,
-        );
-        if (hasContent) {
-          return parsed;
+        const result = emptySections();
+        for (const sec of CONTENT_SECTIONS) {
+          result[sec] = Array.isArray(parsed[sec]) ? parsed[sec] : [];
         }
+        return result;
       }
     }
   } catch {
     // ignore
   }
-  return defaultSections();
+  return emptySections();
 }
 
 function getStoredTicker(): any[] {
-  if (typeof window === 'undefined') return defaultTicker();
+  if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(TICKER_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (Array.isArray(parsed)) {
         return parsed;
       }
     }
   } catch {
     // ignore
   }
-  return defaultTicker();
+  return [];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -225,22 +202,27 @@ export class SiteContentStore {
     this.errorState.set('');
     const url = targetMode === 'admin' ? `${API_URL}/admin/content` : `${API_URL}/public/site`;
     try {
-      const data = await firstValueFrom<any>(this.http.get<any>(url, { params: { t: Date.now() } }));
+      let data: any = null;
+      if (targetMode !== 'admin' && typeof window !== 'undefined' && (window as any).__publicSitePromise) {
+        const preloadedPromise = (window as any).__publicSitePromise as Promise<any>;
+        delete (window as any).__publicSitePromise;
+        data = await preloadedPromise;
+      }
+      if (!data || typeof data !== 'object') {
+        data = await firstValueFrom<any>(this.http.get<any>(url, { params: { t: Date.now() } }));
+      }
       const normalized = this.normalize(data);
       const ticker = this.buildTicker(data);
 
-      const hasContent = CONTENT_SECTIONS.some((sec) => normalized[sec]?.length > 0);
-      if (hasContent || targetMode === 'admin') {
-        this.sectionsState.set(normalized);
-        this.tickerState.set(ticker);
+      this.sectionsState.set(normalized);
+      this.tickerState.set(ticker);
 
-        if (typeof window !== 'undefined') {
-          try {
-            localStorage.setItem(CACHE_KEY, JSON.stringify(normalized));
-            localStorage.setItem(TICKER_KEY, JSON.stringify(ticker));
-          } catch {
-            // ignore quota errors
-          }
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(normalized));
+          localStorage.setItem(TICKER_KEY, JSON.stringify(ticker));
+        } catch {
+          // ignore quota errors
         }
       }
     } catch (error) {

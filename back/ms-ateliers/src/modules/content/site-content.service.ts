@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ActivityRegistration } from '../../entities/activity-registration.entity.js';
 import { EventRegistration } from '../../entities/event-registration.entity.js';
+import { MediaFile } from '../../entities/media-file.entity.js';
 import { SiteContentSection } from '../../entities/site-content-section.entity.js';
 import { WorkshopRegistration } from '../../entities/workshop-registration.entity.js';
 import { DEFAULT_SITE_CONTENT } from './site-content.defaults.js';
@@ -156,6 +157,7 @@ export class SiteContentService {
         this.dataSource.getRepository(WorkshopRegistration).createQueryBuilder().delete().execute(),
         this.dataSource.getRepository(EventRegistration).createQueryBuilder().delete().execute(),
         this.dataSource.getRepository(ActivityRegistration).createQueryBuilder().delete().execute(),
+        this.dataSource.getRepository(MediaFile).createQueryBuilder().delete().execute(),
       ]);
     }
     return this.content;

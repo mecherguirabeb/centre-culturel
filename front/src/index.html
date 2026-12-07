@@ -32,10 +32,19 @@
   <script>
     (function () {
       try {
-        window.__apiWarmup = fetch('https://centre-culturel.onrender.com/health', {
-          mode: 'cors',
-          cache: 'no-store'
-        }).then(function (r) { return r.ok; }).catch(function () { return false; });
+        var api = 'https://centre-culturel.onrender.com';
+        if (window.location.pathname.indexOf('/admin') !== 0) {
+          window.__publicSitePromise = fetch(api + '/public/site?t=' + Date.now(), {
+            mode: 'cors',
+            cache: 'no-store'
+          }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+          window.__apiWarmup = window.__publicSitePromise.then(function (d) { return Boolean(d); });
+        } else {
+          window.__apiWarmup = fetch(api + '/health', {
+            mode: 'cors',
+            cache: 'no-store'
+          }).then(function (r) { return r.ok; }).catch(function () { return false; });
+        }
       } catch (e) {}
     })();
   </script>
