@@ -58,6 +58,14 @@ import { SiteContentStore } from '../../services/site-content.store';
       h3 { margin: 14px 0 10px; font-size: 1.2rem; }
       p { margin: 0; color: #495d62; line-height: 1.7; }
       .empty-state { margin-top: 18px; background: rgba(45,127,131,0.06); border: 1px solid rgba(45,127,131,0.14); color: #2d7f83; padding: 16px; border-radius: 16px; }
+      @media (max-width: 600px) {
+        .catalog-page { padding: 20px 14px 60px; }
+        .catalog-header { flex-direction: column; align-items: flex-start; }
+        .card-grid { grid-template-columns: 1fr; gap: 18px; }
+        .mini-card { padding: 16px 12px; text-align: center; box-shadow: none; background: transparent; }
+        .mini-card img { width: 136px; height: 136px; margin: 0 auto 12px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 10px 24px rgba(18, 49, 47, 0.12); }
+        .mini-card-body { padding: 6px 4px; }
+      }
     `,
   ],
 })

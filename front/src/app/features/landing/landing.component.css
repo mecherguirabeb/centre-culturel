@@ -488,6 +488,8 @@ p { margin: 0; }
 .activity-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
   background: transparent;
   border: none;
 }
@@ -516,7 +518,9 @@ p { margin: 0; }
 .activity-body {
   display: flex;
   flex-direction: column;
+  align-items: center;
   flex: 1;
+  min-width: 0;
   padding: 0 4px;
   text-align: center;
 }
@@ -528,6 +532,8 @@ p { margin: 0; }
 .workshop-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
   background: transparent;
   border: none;
 }
@@ -558,6 +564,7 @@ p { margin: 0; }
   flex-direction: column;
   flex: 1;
   align-items: center;
+  min-width: 0;
   padding: 0 4px;
   text-align: center;
 }
@@ -994,6 +1001,33 @@ p { margin: 0; }
   .activity-grid, .workshop-grid, .trainer-grid, .news-grid {
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   }
+
+  .activity-card, .workshop-card, .trainer-card {
+    padding: 12px 10px 20px;
+    text-align: center;
+  }
+
+  .arch-frame, .workshop-photo {
+    aspect-ratio: auto;
+    width: 152px;
+    height: 152px;
+    margin: 6px auto 18px;
+    border-radius: 50%;
+    outline: none;
+    overflow: visible;
+  }
+
+  .activity-cover, .workshop-photo img {
+    border-radius: 50%;
+    border: 4px solid #fff;
+    box-shadow: 0 10px 24px rgba(18, 49, 47, 0.12);
+  }
+
+  .activity-card:hover .arch-frame,
+  .workshop-card:hover .workshop-photo {
+    border-radius: 50%;
+    outline-offset: 0;
+  }
 }
 
 /* ============================================================
@@ -1131,18 +1165,56 @@ p { margin: 0; }
     gap: 20px !important;
   }
 
-  .arch-frame, .workshop-photo {
-    margin: 4px 4px 14px;
-    outline-offset: 6px;
+  .activity-card, .workshop-card, .trainer-card {
+    padding: 12px 10px 20px !important;
+    text-align: center !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
   }
 
-  .trainer-photo {
+  .arch-frame, .workshop-photo, .trainer-photo {
+    aspect-ratio: auto !important;
     width: 136px !important;
     height: 136px !important;
     margin: 6px auto 16px !important;
+    border-radius: 50% !important;
+    outline: none !important;
+    overflow: visible !important;
   }
-  .trainer-body h4 {
+
+  .activity-cover, .workshop-photo img, .trainer-photo img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+    border: 4px solid #fff !important;
+    box-shadow: 0 10px 24px rgba(18, 49, 47, 0.12) !important;
+  }
+
+  .activity-body, .card-content, .trainer-body {
+    align-items: center !important;
+    text-align: center !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .activity-body h4, .card-content h4, .trainer-body h4 {
     font-size: 1.5rem !important;
+    margin-bottom: 6px !important;
+    overflow-wrap: anywhere;
+  }
+
+  .activity-body p, .card-content p, .trainer-bio {
+    font-size: 0.95rem !important;
+    overflow-wrap: anywhere;
+  }
+
+  .activity-body .card-actions, .card-content .card-actions {
+    width: 100%;
+    max-width: 260px;
+    margin: 14px auto 0 !important;
+    padding-top: 0 !important;
+    gap: 8px;
   }
 
   /* Événements sur iPhone/Android : format carte compacte et propre */
