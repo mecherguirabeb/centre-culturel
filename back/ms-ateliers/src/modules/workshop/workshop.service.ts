@@ -73,8 +73,8 @@ export class WorkshopService {
     if (existing) {
       const createdAt =
         existing.createdAt instanceof Date ? existing.createdAt.toISOString() : String(existing.createdAt);
-      const pdfPath = await this.generatePdf({ ...existing, createdAt }, id);
-      const fileName = pdfPath.split(/[\\/]/).pop() ?? `workshop-inscription-${id}-${existing.id}.pdf`;
+      const fileName = `workshop-inscription-${id}-${existing.id}.pdf`;
+      void this.generatePdf({ ...existing, createdAt }, id).catch((err) => console.error('PDF workshop background error:', err));
       return {
         workshopId: id,
         message: 'Vous êtes déjà inscrit(e) à cet atelier. Voici votre fiche de confirmation.',
@@ -117,8 +117,8 @@ export class WorkshopService {
         createdAt,
       });
 
-      const pdfPath = await this.generatePdf({ ...saved, createdAt }, id);
-      const fileName = pdfPath.split(/[\\/]/).pop() ?? `workshop-inscription-${id}-${saved.id}.pdf`;
+      const fileName = `workshop-inscription-${id}-${saved.id}.pdf`;
+      void this.generatePdf({ ...saved, createdAt }, id).catch((err) => console.error('PDF workshop background error:', err));
 
       return {
         workshopId: id,
@@ -157,8 +157,8 @@ export class WorkshopService {
       createdAt,
     });
 
-    const pdfPath = await this.generatePdf(record, id);
-    const fileName = pdfPath.split(/[\\/]/).pop() ?? `workshop-inscription-${id}-${record.id}.pdf`;
+    const fileName = `workshop-inscription-${id}-${record.id}.pdf`;
+    void this.generatePdf(record, id).catch((err) => console.error('PDF workshop background error:', err));
 
     return {
       workshopId: id,

@@ -62,8 +62,8 @@ export class ActivityService {
     if (existing) {
       const createdAt =
         existing.createdAt instanceof Date ? existing.createdAt.toISOString() : String(existing.createdAt);
-      const pdfPath = await this.generatePdf({ ...existing, createdAt }, id);
-      const fileName = pdfPath.split(/[\\/]/).pop() ?? `activity-inscription-${id}-${existing.id}.pdf`;
+      const fileName = `activity-inscription-${id}-${existing.id}.pdf`;
+      void this.generatePdf({ ...existing, createdAt }, id).catch((err) => console.error('PDF activity background error:', err));
       return {
         activityId: id,
         message: 'Vous êtes déjà inscrit(e) à cette activité. Voici votre fiche de confirmation.',
@@ -106,8 +106,8 @@ export class ActivityService {
         createdAt,
       });
 
-      const pdfPath = await this.generatePdf({ ...saved, createdAt }, id);
-      const fileName = pdfPath.split(/[\\/]/).pop() ?? `activity-inscription-${id}-${saved.id}.pdf`;
+      const fileName = `activity-inscription-${id}-${saved.id}.pdf`;
+      void this.generatePdf({ ...saved, createdAt }, id).catch((err) => console.error('PDF activity background error:', err));
 
       return {
         activityId: id,
@@ -143,8 +143,8 @@ export class ActivityService {
       createdAt,
     });
 
-    const pdfPath = await this.generatePdf(record, id);
-    const fileName = pdfPath.split(/[\\/]/).pop() ?? `activity-inscription-${id}-${record.id}.pdf`;
+    const fileName = `activity-inscription-${id}-${record.id}.pdf`;
+    void this.generatePdf(record, id).catch((err) => console.error('PDF activity background error:', err));
 
     return {
       activityId: id,

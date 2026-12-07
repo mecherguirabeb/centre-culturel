@@ -1,6 +1,19 @@
-import { createWriteStream, existsSync } from 'node:fs';
+import { createWriteStream, existsSync, renameSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import PDFDocument from 'pdfkit';
+
+const inFlightPdfs = new Map<string, Promise<void>>();
+
+export async function waitForPdf(filePath: string): Promise<void> {
+  const pending = inFlightPdfs.get(filePath);
+  if (pending) {
+    try {
+      await pending;
+    } catch {
+      // ignore; caller will check existsSync / regenerate
+    }
+  }
+}
 
 const LOGO_PATH = join(process.cwd(), 'assets', 'dose-dart-logo.jpeg');
 
@@ -121,13 +134,43 @@ export function writeInscriptionConfirmationPdf(
   activityTitle: string,
   record: InscriptionPdfRecord,
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A4', margin: 0 });
-    const stream = createWriteStream(filePath);
+  const existing = inFlightPdfs.get(filePath);
+  if (existing) {
+    return existing;
+  }
 
-    stream.on('finish', () => resolve());
-    stream.on('error', reject);
-    doc.on('error', reject);
+  const tmpPath = `${filePath}.${Date.now()}.tmp`;
+  const task = new Promise<void>((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A4', margin: 0 });
+    const stream = createWriteStream(tmpPath);
+
+    const cleanup = () => {
+      try {
+        if (existsSync(tmpPath)) {
+          unlinkSync(tmpPath);
+        }
+      } catch {
+        // ignore cleanup error
+      }
+    };
+
+    stream.on('finish', () => {
+      try {
+        renameSync(tmpPath, filePath);
+        resolve();
+      } catch (err) {
+        cleanup();
+        reject(err);
+      }
+    });
+    stream.on('error', (err) => {
+      cleanup();
+      reject(err);
+    });
+    doc.on('error', (err) => {
+      cleanup();
+      reject(err);
+    });
 
     doc.pipe(stream);
 
@@ -207,5 +250,10 @@ export function writeInscriptionConfirmationPdf(
       .text('Présentez ce document à l’accueil lors de votre arrivée.', 56, footerTop + 34);
 
     doc.end();
+  }).finally(() => {
+    inFlightPdfs.delete(filePath);
   });
+
+  inFlightPdfs.set(filePath, task);
+  return task;
 }

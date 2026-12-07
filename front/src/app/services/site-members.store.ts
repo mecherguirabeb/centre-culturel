@@ -254,29 +254,57 @@ export class SiteMembersStore {
   }
 
   async update(member: Member, patch: MemberPatch) {
-    return this.mutate(() =>
-      this.http.patch<Member>(
-        `${API_URL}/admin/registrations/${member.target}/${member.id}`,
-        patch,
-      ),
+    return this.mutate(
+      () =>
+        this.http.patch<Member>(
+          `${API_URL}/admin/registrations/${member.target}/${member.id}`,
+          patch,
+        ),
+      (current, updated) => {
+        if (!updated || typeof updated !== 'object') return current;
+        return current.map((item) =>
+          item.target === member.target && item.id === member.id ? updated : item,
+        );
+      },
     );
   }
 
   async remove(member: Member) {
-    return this.mutate(() =>
-      this.http.delete<{ id: number }>(
-        `${API_URL}/admin/registrations/${member.target}/${member.id}`,
-      ),
+    return this.mutate(
+      () =>
+        this.http.delete<{ id: number }>(
+          `${API_URL}/admin/registrations/${member.target}/${member.id}`,
+        ),
+      (current) =>
+        current.filter(
+          (item) => !(item.target === member.target && item.id === member.id),
+        ),
     );
   }
 
-  private async mutate(call: () => Observable<any>) {
+  private async mutate(
+    call: () => Observable<any>,
+    applyLocally?: (current: Member[], result: any) => Member[],
+  ) {
     this.savingState.set(true);
     this.errorState.set('');
 
     try {
       const result = await firstValueFrom(call());
-      await this.load(true);
+      if (applyLocally) {
+        const next = applyLocally(this.membersState(), result);
+        this.membersState.set(next);
+        if (typeof window !== 'undefined' && localStorage.getItem('token')) {
+          try {
+            localStorage.setItem(MEMBERS_CACHE_KEY, JSON.stringify(next));
+          } catch {
+            // ignore quota errors
+          }
+        }
+        void this.load(true);
+      } else {
+        await this.load(true);
+      }
       return result;
     } catch (error) {
       this.errorState.set(this.describeError(error));

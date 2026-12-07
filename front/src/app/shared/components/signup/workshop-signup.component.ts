@@ -134,6 +134,7 @@ export class WorkshopSignupComponent {
       setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
     } catch {
       window.open(this.pdfUrl, '_blank', 'noopener');
+      this.closed.emit();
     } finally {
       this.downloadingPdf = false;
     }

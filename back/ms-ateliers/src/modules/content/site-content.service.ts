@@ -246,7 +246,7 @@ export class SiteContentService {
       createdAt: record.createdAt,
     };
     this.content.workshopRegistrations.push(saved);
-    await this.persist('workshopRegistrations');
+    void this.persist('workshopRegistrations').catch((err) => console.error('persist workshopRegistrations error:', err));
     return saved;
   }
 
@@ -281,7 +281,7 @@ export class SiteContentService {
       createdAt: record.createdAt,
     };
     this.content.eventRegistrations.push(saved);
-    await this.persist('eventRegistrations');
+    void this.persist('eventRegistrations').catch((err) => console.error('persist eventRegistrations error:', err));
     return saved;
   }
 
@@ -315,7 +315,7 @@ export class SiteContentService {
       createdAt: record.createdAt,
     };
     this.content.activityRegistrations.push(saved);
-    await this.persist('activityRegistrations');
+    void this.persist('activityRegistrations').catch((err) => console.error('persist activityRegistrations error:', err));
     return saved;
   }
 

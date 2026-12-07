@@ -139,19 +139,49 @@ export class SiteContentStore {
 
   async create(section: ContentSection, payload: any) {
     const body = toServerMedia(payload);
-    return this.mutate(() => this.http.post(`${API_URL}/admin/content/${section}`, body));
+    return this.mutate(
+      () => this.http.post(`${API_URL}/admin/content/${section}`, body),
+      (current, created) => {
+        if (!created || typeof created !== 'object') return current;
+        return {
+          ...current,
+          [section]: [...current[section], this.transformImages(created)],
+        };
+      },
+    );
   }
 
   async update(section: ContentSection, id: number, payload: any) {
     const body = toServerMedia(payload);
-    return this.mutate(() => this.http.patch(`${API_URL}/admin/content/${section}/${id}`, body));
+    return this.mutate(
+      () => this.http.patch(`${API_URL}/admin/content/${section}/${id}`, body),
+      (current, updated) => {
+        if (!updated || typeof updated !== 'object') return current;
+        const normalizedItem = this.transformImages(updated);
+        return {
+          ...current,
+          [section]: current[section].map((item) =>
+            Number(item?.id) === Number(id) ? normalizedItem : item,
+          ),
+        };
+      },
+    );
   }
 
   async resetAll() {
-    return this.mutate(() => this.http.post(`${API_URL}/admin/content/reset-all`, {}));
+    return this.mutate(
+      () => this.http.post(`${API_URL}/admin/content/reset-all`, {}),
+      () => emptySections(),
+    );
   }
   async remove(section: ContentSection, id: number) {
-    return this.mutate(() => this.http.delete(`${API_URL}/admin/content/${section}/${id}`));
+    return this.mutate(
+      () => this.http.delete(`${API_URL}/admin/content/${section}/${id}`),
+      (current) => ({
+        ...current,
+        [section]: current[section].filter((item) => Number(item?.id) !== Number(id)),
+      }),
+    );
   }
 
   /** Envoie la photo au serveur média et rend l’URL directement affichable. */
@@ -164,21 +194,44 @@ export class SiteContentStore {
     return toAbsoluteMedia(result?.url ?? '');
   }
 
-  private async mutate(call: () => Observable<any>) {
+  private async mutate(
+    call: () => Observable<any>,
+    applyLocally?: (current: SectionData, result: any) => SectionData,
+  ) {
     this.savingState.set(true);
     this.errorState.set('');
     try {
       const result = await firstValueFrom(call());
-      await this.fetch();
+      if (applyLocally) {
+        const next = applyLocally(this.sectionsState(), result);
+        const ticker = this.buildTicker({ news: next.news, events: next.events });
+        this.sectionsState.set(next);
+        this.tickerState.set(ticker);
+        this.persistCache(next, ticker);
+        void this.fetch();
+      } else {
+        await this.fetch();
+      }
       this.savedAtState.set(Date.now());
       this.channel?.postMessage({ type: 'changed' });
       return result;
     } catch (error) {
-      await this.fetch();
+      void this.fetch();
       this.errorState.set(this.describeError(error));
       throw error;
     } finally {
       this.savingState.set(false);
+    }
+  }
+
+  private persistCache(sections: SectionData, ticker: any[]) {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(sections));
+        localStorage.setItem(TICKER_KEY, JSON.stringify(ticker));
+      } catch {
+        // ignore quota errors
+      }
     }
   }
 
@@ -235,27 +288,25 @@ export class SiteContentStore {
     }
   }
 
+  private transformImages(item: any) {
+    if (item) {
+      const result = { ...item };
+      if (item.image) result.image = toAbsoluteMedia(item.image);
+      if (item.cover) result.cover = toAbsoluteMedia(item.cover);
+      if (item.backgroundImage) result.backgroundImage = toAbsoluteMedia(item.backgroundImage);
+      if (item.gallery && Array.isArray(item.gallery)) {
+        result.gallery = item.gallery.map((img: string) => toAbsoluteMedia(img));
+      }
+      return result;
+    }
+    return item;
+  }
+
   private normalize(data: any): SectionData {
     const base = emptySections();
-    
-    // Fonction pour transformer uniquement les champs d'images
-    const transformImages = (item: any) => {
-      if (item) {
-        const result = {...item};
-        if (item.image) result.image = toAbsoluteMedia(item.image);
-        if (item.cover) result.cover = toAbsoluteMedia(item.cover);
-        if (item.backgroundImage) result.backgroundImage = toAbsoluteMedia(item.backgroundImage);
-        if (item.gallery && Array.isArray(item.gallery)) {
-          result.gallery = item.gallery.map((img: string) => toAbsoluteMedia(img));
-        }
-        return result;
-      }
-      return item;
-    };
-    
     for (const section of CONTENT_SECTIONS) {
-      base[section] = Array.isArray(data?.[section]) 
-        ? data[section].map(transformImages)
+      base[section] = Array.isArray(data?.[section])
+        ? data[section].map((item: any) => this.transformImages(item))
         : [];
     }
     return base;
