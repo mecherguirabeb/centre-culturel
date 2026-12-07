@@ -43,6 +43,26 @@ export type MemberDestination = {
   label: string;
 };
 
+const MEMBERS_CACHE_KEY = 'dose_site_members_cache_v1';
+
+function getStoredMembers(): Member[] {
+  if (typeof window === 'undefined' || !localStorage.getItem('token')) {
+    return [];
+  }
+  try {
+    const raw = localStorage.getItem(MEMBERS_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed;
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
 const targetLabel = (target: MemberTarget) =>
   target === 'workshop' ? 'Atelier' : target === 'event' ? 'Événement' : 'Activité';
 
@@ -68,7 +88,7 @@ export class SiteMembersStore {
   private readonly http = inject(HttpClient);
   private readonly content = inject(SiteContentStore);
 
-  private readonly membersState = signal<Member[]>([]);
+  private readonly membersState = signal<Member[]>(getStoredMembers());
   private readonly loadingState = signal(false);
   private readonly savingState = signal(false);
   private readonly errorState = signal('');
@@ -76,6 +96,7 @@ export class SiteMembersStore {
   private readonly scopeState = signal<MemberScope>('all');
   private readonly refFilterState = signal<string | null>(null);
   private readonly searchState = signal('');
+  private inFlightLoad: Promise<void> | null = null;
 
   readonly members = this.membersState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
@@ -181,20 +202,50 @@ export class SiteMembersStore {
     this.searchState.set(term ?? '');
   }
 
+  clear() {
+    this.membersState.set([]);
+    this.loadedState.set(false);
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(MEMBERS_CACHE_KEY);
+    }
+  }
+
   async load(force = false) {
     if (this.loadedState() && !force) {
       return;
     }
 
-    this.loadingState.set(true);
+    if (this.inFlightLoad) {
+      return this.inFlightLoad;
+    }
+
+    this.inFlightLoad = this.runLoad().finally(() => {
+      this.inFlightLoad = null;
+    });
+    return this.inFlightLoad;
+  }
+
+  private async runLoad() {
+    const hasCached = this.membersState().length > 0;
+    if (!hasCached) {
+      this.loadingState.set(true);
+    }
     this.errorState.set('');
 
     try {
       const rows = await firstValueFrom<Member[]>(
         this.http.get<Member[]>(`${API_URL}/admin/registrations`, { params: { target: 'all' } }),
       );
-      this.membersState.set(Array.isArray(rows) ? rows : []);
+      const list = Array.isArray(rows) ? rows : [];
+      this.membersState.set(list);
       this.loadedState.set(true);
+      if (typeof window !== 'undefined' && localStorage.getItem('token')) {
+        try {
+          localStorage.setItem(MEMBERS_CACHE_KEY, JSON.stringify(list));
+        } catch {
+          // ignore quota errors
+        }
+      }
     } catch (error) {
       this.errorState.set(this.describeError(error));
     } finally {

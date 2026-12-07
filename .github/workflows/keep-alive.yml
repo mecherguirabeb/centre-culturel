@@ -2,7 +2,7 @@ name: Keep Backend Awake
 
 on:
   schedule:
-    # Exécution toutes les 10 minutes pour éviter la mise en veille de Render (délai d'inactivité : 15 min)
+    # Exécution toutes les 10 minutes pour limiter la mise en veille de Render
     - cron: '*/10 * * * *'
   workflow_dispatch: # Permet de déclencher manuellement le ping depuis GitHub
 
@@ -14,7 +14,7 @@ jobs:
       - name: Send keep-alive request
         run: |
           echo "Pinging Dose d'Art Render backend..."
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 "https://centre-culturel.onrender.com/public/site")
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 "https://centre-culturel.onrender.com/health")
           echo "HTTP response status: $STATUS"
           if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
             echo "Render backend is awake and responding fast!"

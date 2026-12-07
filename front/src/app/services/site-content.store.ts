@@ -109,6 +109,7 @@ export class SiteContentStore {
 
   private mode: 'public' | 'admin' | null = null;
   private inFlight: Promise<void> | null = null;
+  private inFlightMode: 'public' | 'admin' | null = null;
 
   private readonly channel: BroadcastChannel | null =
     typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dose-content-sync') : null;
@@ -205,26 +206,31 @@ export class SiteContentStore {
   }
 
   private fetch(): Promise<void> {
-    if (this.inFlight) {
+    if (this.inFlight && this.inFlightMode === this.mode) {
       return this.inFlight;
     }
-    this.inFlight = this.runFetch().finally(() => {
-      this.inFlight = null;
+    const requestedMode = this.mode;
+    this.inFlightMode = requestedMode;
+    this.inFlight = this.runFetch(requestedMode).finally(() => {
+      if (this.inFlightMode === requestedMode) {
+        this.inFlight = null;
+        this.inFlightMode = null;
+      }
     });
     return this.inFlight;
   }
 
-  private async runFetch() {
+  private async runFetch(targetMode: 'public' | 'admin' | null) {
     this.loadingState.set(true);
     this.errorState.set('');
-    const url = this.mode === 'admin' ? `${API_URL}/admin/content` : `${API_URL}/public/site`;
+    const url = targetMode === 'admin' ? `${API_URL}/admin/content` : `${API_URL}/public/site`;
     try {
       const data = await firstValueFrom<any>(this.http.get<any>(url, { params: { t: Date.now() } }));
       const normalized = this.normalize(data);
       const ticker = this.buildTicker(data);
 
       const hasContent = CONTENT_SECTIONS.some((sec) => normalized[sec]?.length > 0);
-      if (hasContent || this.mode === 'admin') {
+      if (hasContent || targetMode === 'admin') {
         this.sectionsState.set(normalized);
         this.tickerState.set(ticker);
 
@@ -239,7 +245,7 @@ export class SiteContentStore {
       }
     } catch (error) {
       this.errorState.set(this.describeError(error));
-      if (this.mode === 'admin' && error instanceof HttpErrorResponse && error.status === 401) {
+      if (targetMode === 'admin' && error instanceof HttpErrorResponse && error.status === 401) {
         this.auth.expireSession();
       }
     } finally {

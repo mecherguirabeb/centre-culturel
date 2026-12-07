@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
-import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { BehaviorSubject, Observable, of, throwError, timer } from 'rxjs';
+import { catchError, map, retry, switchMap, tap } from 'rxjs/operators';
 import { API_URL } from '../api-url';
+
+const MEMBERS_CACHE_KEY = 'dose_site_members_cache_v1';
 
 @Injectable({
   providedIn: 'root'
@@ -17,6 +19,8 @@ export class AuthService {
   readonly sessionExpired$ = this.sessionExpiredSubject.asObservable();
 
   private expiryTimer: ReturnType<typeof setTimeout> | null = null;
+  private warmupPromise: Promise<boolean> | null = null;
+  private lastWarmupAt = 0;
 
   constructor(private http: HttpClient) {
     const storedUser = localStorage.getItem('currentUser');
@@ -36,8 +40,59 @@ export class AuthService {
     return this.isAuthenticatedSubject.value;
   }
 
+  /** Réveille le backend Render en arrière-plan dès qu'une page s'ouvre. */
+  warmUp(force = false): Promise<boolean> {
+    if (typeof window === 'undefined') {
+      return Promise.resolve(true);
+    }
+
+    const now = Date.now();
+    if (!force && this.warmupPromise && now - this.lastWarmupAt < 60_000) {
+      return this.warmupPromise;
+    }
+
+    const initialPromise = !force && (window as any).__apiWarmup as Promise<boolean> | undefined;
+    if (initialPromise && now - this.lastWarmupAt < 60_000) {
+      this.lastWarmupAt = now;
+      this.warmupPromise = initialPromise.then((ok) => {
+        if (ok) return true;
+        return this.pingHealth();
+      });
+      return this.warmupPromise;
+    }
+
+    this.lastWarmupAt = now;
+    this.warmupPromise = this.pingHealth();
+    return this.warmupPromise;
+  }
+
+  private async pingHealth(): Promise<boolean> {
+    try {
+      const response = await fetch(`${API_URL}/health`, {
+        method: 'GET',
+        mode: 'cors',
+        cache: 'no-store',
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
   login(username: string, password: string) {
     return this.http.post<any>(`${API_URL}/auth/login`, { username, password }).pipe(
+      retry({
+        count: 4,
+        delay: (error: unknown) => {
+          if (
+            error instanceof HttpErrorResponse &&
+            (error.status === 0 || error.status === 502 || error.status === 503 || error.status === 504)
+          ) {
+            return timer(3000);
+          }
+          return throwError(() => error);
+        },
+      }),
       this.withToken(),
       tap((response) => this.applySession(response)),
       catchError((error) => {
@@ -58,6 +113,7 @@ export class AuthService {
     this.clearExpiryTimer();
     localStorage.removeItem('currentUser');
     localStorage.removeItem('token');
+    localStorage.removeItem(MEMBERS_CACHE_KEY);
     this.currentUserSubject.next(null);
     this.isAuthenticatedSubject.next(false);
     this.sessionExpiredSubject.next(false);

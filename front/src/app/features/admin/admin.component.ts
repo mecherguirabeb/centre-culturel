@@ -126,8 +126,12 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
             <input type="password" name="password" [(ngModel)]="password" autocomplete="current-password" />
           </label>
 
+          <p class="login-status" *ngIf="serverWaking && !loginError">
+            Réveil du serveur en cours… La première connexion peut prendre quelques secondes.
+          </p>
+
           <button class="primary-btn" type="submit" [disabled]="loggingIn">
-            {{ loggingIn ? 'Connexion…' : 'Se connecter' }}
+            {{ loggingIn ? (serverWaking ? 'Démarrage du serveur…' : 'Connexion…') : 'Se connecter' }}
           </button>
 
           <p class="login-error" *ngIf="loginError">{{ loginError }}</p>
@@ -492,6 +496,8 @@ export class AdminComponent implements OnInit, OnDestroy {
   password = '';
   loginError = '';
   loggingIn = false;
+  serverWaking = false;
+  private warmupTimer: ReturnType<typeof setTimeout> | null = null;
 
   isEditingMember = false;
   editingMember: Member | null = null;
@@ -553,6 +559,7 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.resetDraft();
+    this.startWarmup();
 
     this.authSubscriptions.add(
       this.auth.isAuthenticated$.subscribe((isAuthenticated) => {
@@ -562,7 +569,7 @@ export class AdminComponent implements OnInit, OnDestroy {
 
         this.applyAuthState(isAuthenticated);
         if (isAuthenticated) {
-          this.store.load('admin');
+          this.loadAdminData();
         } else {
           this.cancelMemberEdit();
         }
@@ -580,7 +587,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.auth.checkAuth().subscribe((isAuthenticated) => {
       this.applyAuthState(isAuthenticated);
       if (isAuthenticated) {
-        this.store.load('admin');
+        this.loadAdminData();
       }
       this.syncView();
     });
@@ -588,6 +595,34 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.authSubscriptions.unsubscribe();
+    if (this.warmupTimer) {
+      clearTimeout(this.warmupTimer);
+      this.warmupTimer = null;
+    }
+  }
+
+  private startWarmup(): void {
+    if (this.warmupTimer) {
+      clearTimeout(this.warmupTimer);
+    }
+    this.warmupTimer = setTimeout(() => {
+      this.serverWaking = true;
+      this.syncView();
+    }, 1200);
+
+    void this.auth.warmUp().then(() => {
+      if (this.warmupTimer) {
+        clearTimeout(this.warmupTimer);
+        this.warmupTimer = null;
+      }
+      this.serverWaking = false;
+      this.syncView();
+    });
+  }
+
+  private loadAdminData(): void {
+    void this.store.load('admin');
+    void this.members.load();
   }
 
   login(): void {
@@ -600,9 +635,10 @@ export class AdminComponent implements OnInit, OnDestroy {
 
     this.auth.login(this.username, this.password).subscribe({
       next: () => {
+        this.serverWaking = false;
         this.applyAuthState(true);
         this.loginError = '';
-        this.store.load('admin');
+        this.loadAdminData();
         this.syncView();
       },
       error: (error) => {
@@ -865,6 +901,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
   logout() {
     this.auth.clearSession();
+    this.members.clear();
     this.errorMessage = '';
     this.applyAuthState(false);
     this.cancelMemberEdit();

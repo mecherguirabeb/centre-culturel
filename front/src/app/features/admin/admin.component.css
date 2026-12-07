@@ -76,6 +76,15 @@ h3 { margin: 0; line-height: 1.15; }
 .login-card h1 { margin: 6px 0 4px; font-size: clamp(1.8rem, 4vw, 2.2rem); }
 .login-subtitle { margin: 0 0 22px; color: var(--muted); }
 .login-form { display: grid; gap: 16px; }
+.login-status {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--teal-deep);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
 .login-error,
 .error-message { margin: 0; color: var(--danger); font-weight: 600; }
 

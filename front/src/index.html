@@ -29,6 +29,16 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/logo-dose-dart.jpeg">
   <link rel="preconnect" href="https://centre-culturel.onrender.com" crossorigin>
   <link rel="dns-prefetch" href="https://centre-culturel.onrender.com">
+  <script>
+    (function () {
+      try {
+        window.__apiWarmup = fetch('https://centre-culturel.onrender.com/health', {
+          mode: 'cors',
+          cache: 'no-store'
+        }).then(function (r) { return r.ok; }).catch(function () { return false; });
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
