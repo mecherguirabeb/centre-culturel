@@ -162,9 +162,10 @@ export class WorkshopSignupComponent {
         parentName: this.needsParent ? this.form.parentName : '',
       });
       this.pdfUrl = result.pdfUrl;
-      this.pdfPreviewUrl = result.pdfUrl
-        ? this.sanitizer.bypassSecurityTrustResourceUrl(result.pdfUrl)
-        : null;
+      // Créer une URL de données pour l'iframe
+      this.pdfPreviewUrl = result.pdfUrl ? 
+        this.sanitizer.bypassSecurityTrustResourceUrl(`${result.pdfUrl}#view=FitH&toolbar=0&navpanes=0&scrollbar=0`) : 
+        null;
       this.submitted = true;
     } catch (error) {
       this.alertType = 'error';
