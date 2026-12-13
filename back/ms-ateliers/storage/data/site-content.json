@@ -3,32 +3,32 @@
   "activities": [],
   "events": [
     {
-      "title": "dance",
+      "id": 1,
       "date": "23/04/2027",
       "time": "14:30",
       "type": "art",
-      "description": "test",
-      "trainer": "Rabeb  Mechergui",
-      "participants": 7,
-      "capacity": 16,
       "cover": "/media/9a2907a7-aed9-4781-ba98-7b4b1d407990.webp",
+      "title": "dance",
       "gallery": [
         "/media/9a2907a7-aed9-4781-ba98-7b4b1d407990.webp"
       ],
+      "trainer": "Rabeb  Mechergui",
+      "capacity": 16,
       "location": "dose dart",
-      "backgroundImage": "",
-      "id": 1
+      "description": "test",
+      "participants": 7,
+      "backgroundImage": ""
     }
   ],
   "trainers": [
     {
-      "name": " Mechergui",
-      "firstname": "Rabeb",
-      "specialty": "dev",
-      "workshop": "dev",
-      "image": "/media/657b0765-b364-447e-a9d4-b8a971557d18.jpg",
+      "id": 1,
       "bio": "developpeuse web",
-      "id": 1
+      "name": " Mechergui",
+      "image": "/media/657b0765-b364-447e-a9d4-b8a971557d18.jpg",
+      "workshop": "dev",
+      "firstname": "Rabeb",
+      "specialty": "dev"
     }
   ],
   "news": [],

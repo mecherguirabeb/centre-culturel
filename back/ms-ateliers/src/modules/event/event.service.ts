@@ -65,7 +65,7 @@ export class EventService {
       const createdAt =
         existing.createdAt instanceof Date ? existing.createdAt.toISOString() : String(existing.createdAt);
       const fileName = `event-inscription-${id}-${existing.id}.pdf`;
-      void this.generatePdf({ ...existing, createdAt }, id).catch((err) => console.error('PDF event background error:', err));
+      await this.generatePdf({ ...existing, createdAt }, id);
       return {
         eventId: id,
         message: 'Vous êtes déjà inscrit(e) à cet événement. Voici votre fiche de confirmation.',
@@ -111,7 +111,7 @@ export class EventService {
       });
 
       const fileName = `event-inscription-${id}-${saved.id}.pdf`;
-      void this.generatePdf({ ...saved, createdAt }, id).catch((err) => console.error('PDF event background error:', err));
+      await this.generatePdf({ ...saved, createdAt }, id);
 
       return {
         eventId: id,
@@ -152,7 +152,7 @@ export class EventService {
     });
 
     const fileName = `event-inscription-${id}-${record.id}.pdf`;
-    void this.generatePdf(record, id).catch((err) => console.error('PDF event background error:', err));
+    await this.generatePdf(record, id);
 
     return {
       eventId: id,
