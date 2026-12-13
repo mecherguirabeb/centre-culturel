@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { RegistrationConflictError, RegistrationService } from '../../../services/registration.service';
 
 @Component({
@@ -86,6 +87,8 @@ import { RegistrationConflictError, RegistrationService } from '../../../service
           <span class="success-mark" aria-hidden="true">✓</span>
           <h4>Places réservées</h4>
           <p>{{ form.placeCount }} place{{ form.placeCount > 1 ? 's' : '' }} pour <strong>{{ event?.title }}</strong>. À très bientôt !</p>
+          <iframe *ngIf="pdfPreviewUrl" class="pdf-preview" [src]="pdfPreviewUrl" title="Confirmation de participation en PDF"></iframe>
+          <p *ngIf="!pdfUrl">Le PDF de confirmation n’est pas disponible pour le moment.</p>
           <div class="success-actions">
             <button class="pdf-link" type="button" *ngIf="pdfUrl" (click)="downloadPdf()" [disabled]="downloadingPdf">
               {{ downloadingPdf ? 'Téléchargement…' : 'Télécharger le PDF' }}
@@ -99,6 +102,7 @@ import { RegistrationConflictError, RegistrationService } from '../../../service
 })
 export class EventSignupComponent {
   private readonly registrations = inject(RegistrationService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   @Input() event: any = null;
   @Output() closed = new EventEmitter<void>();
@@ -110,6 +114,7 @@ export class EventSignupComponent {
   alertMessage = '';
   alertType: 'success' | 'error' = 'success';
   pdfUrl: string | null = null;
+  pdfPreviewUrl: SafeResourceUrl | null = null;
 
   get remaining(): number {
     const capacity = Number(this.event?.capacity ?? 0);
@@ -175,6 +180,9 @@ export class EventSignupComponent {
         parentName: this.needsParent ? this.form.parentName : '',
       });
       this.pdfUrl = result.pdfUrl;
+      this.pdfPreviewUrl = result.pdfUrl
+        ? this.sanitizer.bypassSecurityTrustResourceUrl(result.pdfUrl)
+        : null;
       this.submitted = true;
     } catch (error) {
       this.alertType = 'error';

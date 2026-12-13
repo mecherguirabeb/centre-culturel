@@ -28,6 +28,13 @@ export class RegistrationService {
     }
 
     const result = await response.json();
-    return { pdfUrl: result?.pdf?.path ? `${API_URL}${result.pdf.path}` : null };
+    // Vérifier si le chemin du PDF commence par '/' pour éviter les doublons
+    const pdfPath = result?.pdf?.path;
+    if (pdfPath) {
+      // Si le chemin commence par '/', l'API_URL ne doit pas être ajoutée
+      const url = pdfPath.startsWith('/') ? pdfPath : `${API_URL}${pdfPath}`;
+      return { pdfUrl: url };
+    }
+    return { pdfUrl: null };
   }
 }

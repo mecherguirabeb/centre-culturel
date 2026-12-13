@@ -546,6 +546,14 @@ p { margin: 0; }
 }
 .success-panel h4 { font-size: 1.7rem; }
 .success-panel p { color: var(--muted); }
+.pdf-preview {
+  display: block;
+  width: 100%;
+  height: min(58vh, 560px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
 .pdf-link {
   display: inline-flex;
   align-items: center;
