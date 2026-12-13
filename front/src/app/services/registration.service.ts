@@ -28,13 +28,20 @@ export class RegistrationService {
     }
 
     const result = await response.json();
-    // Vérifier si le chemin du PDF commence par '/' pour éviter les doublons
     const pdfPath = result?.pdf?.path;
+    
     if (pdfPath) {
-      // Si le chemin commence par '/', l'API_URL ne doit pas être ajoutée
-      const url = pdfPath.startsWith('/') ? pdfPath : `${API_URL}${pdfPath}`;
-      return { pdfUrl: url };
+      // Extraire le nom du fichier à partir du chemin
+      const fileName = pdfPath.split('/').pop() || '';
+      
+      // Déterminer le type d'inscription pour construire le bon endpoint
+      const endpoint = kind === 'events' ? 'events' : kind === 'activities' ? 'activities' : 'workshops';
+      
+      // Construire l'URL complète vers le endpoint de PDF
+      const pdfUrl = `${API_URL}/storage/pdfs/${endpoint}/${fileName}`;
+      return { pdfUrl };
     }
+    
     return { pdfUrl: null };
   }
 }
