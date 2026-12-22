@@ -2,7 +2,7 @@ import { Controller, Get, Optional, Param, Res } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { Response } from 'express';
 import { existsSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { DataSource } from 'typeorm';
 import { ActivityRegistration } from '../../entities/activity-registration.entity.js';
 import { EventRegistration } from '../../entities/event-registration.entity.js';
@@ -19,11 +19,12 @@ export class StorageController {
 
   @Get('pdfs/workshops/:fileName')
   async getWorkshopPdf(@Param('fileName') fileName: string, @Res() res: Response) {
-    const filePath = join(process.cwd(), 'storage', 'pdfs', 'workshops', fileName);
+    const safeName = basename(fileName);
+    const filePath = join(process.cwd(), 'storage', 'pdfs', 'workshops', safeName);
     await waitForPdf(filePath);
 
     if (!existsSync(filePath)) {
-      const match = fileName.match(/workshop-inscription-(\d+)-(\d+)\.pdf/);
+      const match = safeName.match(/workshop-inscription-(\d+)-(\d+)\.pdf/);
       if (match) {
         const workshopId = Number(match[1]);
         const registrationId = Number(match[2]);
@@ -48,22 +49,17 @@ export class StorageController {
       }
     }
 
-    if (!existsSync(filePath)) {
-      return res.status(404).json({ message: 'PDF introuvable' });
-    }
-
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="${fileName}"`);
-    return res.sendFile(filePath);
+    return this.sendPdfFile(res, filePath, safeName);
   }
 
   @Get('pdfs/events/:fileName')
   async getEventPdf(@Param('fileName') fileName: string, @Res() res: Response) {
-    const filePath = join(process.cwd(), 'storage', 'pdfs', 'events', fileName);
+    const safeName = basename(fileName);
+    const filePath = join(process.cwd(), 'storage', 'pdfs', 'events', safeName);
     await waitForPdf(filePath);
 
     if (!existsSync(filePath)) {
-      const match = fileName.match(/event-inscription-(\d+)-(\d+)\.pdf/);
+      const match = safeName.match(/event-inscription-(\d+)-(\d+)\.pdf/);
       if (match) {
         const eventId = Number(match[1]);
         const registrationId = Number(match[2]);
@@ -89,22 +85,17 @@ export class StorageController {
       }
     }
 
-    if (!existsSync(filePath)) {
-      return res.status(404).json({ message: 'PDF introuvable' });
-    }
-
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="${fileName}"`);
-    return res.sendFile(filePath);
+    return this.sendPdfFile(res, filePath, safeName);
   }
 
   @Get('pdfs/activities/:fileName')
   async getActivityPdf(@Param('fileName') fileName: string, @Res() res: Response) {
-    const filePath = join(process.cwd(), 'storage', 'pdfs', 'activities', fileName);
+    const safeName = basename(fileName);
+    const filePath = join(process.cwd(), 'storage', 'pdfs', 'activities', safeName);
     await waitForPdf(filePath);
 
     if (!existsSync(filePath)) {
-      const match = fileName.match(/activity-inscription-(\d+)-(\d+)\.pdf/);
+      const match = safeName.match(/activity-inscription-(\d+)-(\d+)\.pdf/);
       if (match) {
         const activityId = Number(match[1]);
         const registrationId = Number(match[2]);
@@ -129,12 +120,18 @@ export class StorageController {
       }
     }
 
+    return this.sendPdfFile(res, filePath, safeName);
+  }
+
+  private sendPdfFile(res: Response, filePath: string, fileName: string) {
     if (!existsSync(filePath)) {
       return res.status(404).json({ message: 'PDF introuvable' });
     }
 
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="${fileName}"`);
+    res.setHeader('Content-Disposition', `inline; filename="${fileName.replace(/["\r\n]/g, '')}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     return res.sendFile(filePath);
   }
 }

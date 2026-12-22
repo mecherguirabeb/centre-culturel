@@ -32,13 +32,16 @@ export class RegistrationService {
     
     if (pdfPath) {
       // Extraire le nom du fichier à partir du chemin
-      const fileName = pdfPath.split('/').pop() || '';
+      const fileName = String(pdfPath).split('/').pop() || '';
       
       // Déterminer le type d'inscription pour construire le bon endpoint
       const endpoint = kind === 'events' ? 'events' : kind === 'activities' ? 'activities' : 'workshops';
       
       // Construire l'URL complète vers le endpoint de PDF
-      const pdfUrl = `${API_URL}/storage/pdfs/${endpoint}/${fileName}`;
+      const baseUrl = API_URL.replace(/\/+$/, '');
+      const pdfUrl = String(pdfPath).startsWith('http')
+        ? String(pdfPath)
+        : `${baseUrl}/storage/pdfs/${endpoint}/${fileName}`;
       return { pdfUrl };
     }
     
