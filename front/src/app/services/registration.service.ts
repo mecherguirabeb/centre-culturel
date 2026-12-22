@@ -13,11 +13,22 @@ export class RegistrationConflictError extends Error {
 @Injectable({ providedIn: 'root' })
 export class RegistrationService {
   async register(kind: RegistrationKind, id: number, payload: Record<string, unknown>): Promise<{ pdfUrl: string | null }> {
-    const response = await fetch(`${API_URL}/${kind}/${id}/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 30_000) : null;
+
+    let response: Response;
+    try {
+      response = await fetch(`${API_URL}/${kind}/${id}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller?.signal,
+      });
+    } finally {
+      if (timeoutId !== null) {
+        clearTimeout(timeoutId);
+      }
+    }
 
     if (response.status === 409) {
       throw new RegistrationConflictError(kind);

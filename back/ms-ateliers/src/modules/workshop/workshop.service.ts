@@ -74,7 +74,7 @@ export class WorkshopService {
       const createdAt =
         existing.createdAt instanceof Date ? existing.createdAt.toISOString() : String(existing.createdAt);
       const fileName = `workshop-inscription-${id}-${existing.id}.pdf`;
-      await this.generatePdf({ ...existing, createdAt }, id);
+      await this.safeGeneratePdf({ ...existing, createdAt }, id);
       return {
         workshopId: id,
         message: 'Vous êtes déjà inscrit(e) à cet atelier. Voici votre fiche de confirmation.',
@@ -118,7 +118,7 @@ export class WorkshopService {
       });
 
       const fileName = `workshop-inscription-${id}-${saved.id}.pdf`;
-      await this.generatePdf({ ...saved, createdAt }, id);
+      await this.safeGeneratePdf({ ...saved, createdAt }, id);
 
       return {
         workshopId: id,
@@ -158,7 +158,7 @@ export class WorkshopService {
     });
 
     const fileName = `workshop-inscription-${id}-${record.id}.pdf`;
-    await this.generatePdf(record, id);
+    await this.safeGeneratePdf(record, id);
 
     return {
       workshopId: id,
@@ -208,6 +208,14 @@ export class WorkshopService {
 
   private normalize(value?: string | null) {
     return String(value ?? '').trim().toLowerCase();
+  }
+
+  private async safeGeneratePdf(record: InscriptionPdfRecord & { id: number }, workshopId: number) {
+    try {
+      await this.generatePdf(record, workshopId);
+    } catch (err) {
+      console.error('PDF workshop generation error:', err);
+    }
   }
 
   private async generatePdf(record: InscriptionPdfRecord & { id: number }, workshopId: number) {

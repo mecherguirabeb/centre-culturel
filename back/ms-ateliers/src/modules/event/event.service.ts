@@ -65,7 +65,7 @@ export class EventService {
       const createdAt =
         existing.createdAt instanceof Date ? existing.createdAt.toISOString() : String(existing.createdAt);
       const fileName = `event-inscription-${id}-${existing.id}.pdf`;
-      await this.generatePdf({ ...existing, createdAt }, id);
+      await this.safeGeneratePdf({ ...existing, createdAt }, id);
       return {
         eventId: id,
         message: 'Vous êtes déjà inscrit(e) à cet événement. Voici votre fiche de confirmation.',
@@ -111,7 +111,7 @@ export class EventService {
       });
 
       const fileName = `event-inscription-${id}-${saved.id}.pdf`;
-      await this.generatePdf({ ...saved, createdAt }, id);
+      await this.safeGeneratePdf({ ...saved, createdAt }, id);
 
       return {
         eventId: id,
@@ -152,7 +152,7 @@ export class EventService {
     });
 
     const fileName = `event-inscription-${id}-${record.id}.pdf`;
-    await this.generatePdf(record, id);
+    await this.safeGeneratePdf(record, id);
 
     return {
       eventId: id,
@@ -202,6 +202,14 @@ export class EventService {
 
   private normalize(value?: string | null) {
     return String(value ?? '').trim().toLowerCase();
+  }
+
+  private async safeGeneratePdf(record: InscriptionPdfRecord & { id: number }, eventId: number) {
+    try {
+      await this.generatePdf(record, eventId);
+    } catch (err) {
+      console.error('PDF event generation error:', err);
+    }
   }
 
   private async generatePdf(record: InscriptionPdfRecord & { id: number }, eventId: number) {
